@@ -1,0 +1,3775 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIND CODE - تحدي العقول</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script src="/config.js"></script>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0b0d19, #180a29, #08142c);
+            --card-bg: rgba(20, 25, 45, 0.95);
+            --primary-neon: #00f2fe;
+            --secondary-neon: #7f00ff;
+            --accent-pink: #e100ff;
+            --gold: #ffb800;
+            --text-color: #ffffff;
+            --green-dot: #00ff87;
+            --yellow-dot: #ffb800;
+            --gray-dot: #4a4d6d;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; user-select: none; }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 440px;
+            min-height: 680px;
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.7), 0 0 25px rgba(0, 242, 254, 0.15);
+            backdrop-filter: blur(15px);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+        .header { text-align: right; }
+        .crown-icon { font-size: 22px; color: var(--gold); display: inline-block; filter: drop-shadow(0 0 6px rgba(255,184,0,0.6)); }
+        .title { font-size: 20px; font-weight: 900; background: linear-gradient(90deg, #00f2fe, #e0c3fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; }
+        .subtitle { font-size: 11px; color: #a0a5c0; }
+
+        .top-icons { display: flex; gap: 8px; }
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            background: rgba(0, 0, 0, 0.4);
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            position: relative;
+            transition: 0.2s;
+        }
+        .icon-btn:hover { background: rgba(0, 242, 254, 0.2); }
+        .icon-btn.active { border-color: var(--green-dot); background: rgba(0, 255, 135, 0.25); box-shadow: 0 0 10px rgba(0, 255, 135, 0.4); }
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            background: #ff0055;
+            border-radius: 50%;
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            display: none;
+        }
+
+        .screen { display: none; flex-direction: column; gap: 10px; flex: 1; }
+        .screen.active { display: flex; }
+
+        .btn {
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .btn:hover { background: rgba(0, 242, 254, 0.15); border: 1px solid var(--primary-neon); }
+        .btn:active { transform: scale(0.97); }
+
+        .btn-daily { background: linear-gradient(90deg, #ff8c00, #e52e71); }
+        .btn-ai { background: linear-gradient(90deg, #7f00ff, #e100ff); }
+        .btn-online { background: linear-gradient(90deg, #00c6ff, #0072ff); }
+        .btn-outline { border: 1px solid var(--primary-neon); background: transparent; }
+
+        .setting-group {
+            background: rgba(0, 0, 0, 0.25);
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .setting-label { font-size: 12px; color: #a0a5c0; font-weight: bold; }
+        .options-grid { display: flex; gap: 6px; flex-wrap: wrap; }
+        .opt-btn {
+            flex: 1;
+            padding: 8px;
+            font-size: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            cursor: pointer;
+            text-align: center;
+        }
+        .opt-btn.selected {
+            background: var(--primary-neon);
+            color: #000;
+            font-weight: bold;
+            border-color: var(--primary-neon);
+        }
+
+        .checkbox-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            background: rgba(0, 0, 0, 0.4);
+            color: white;
+            text-align: center;
+            font-size: 14px;
+            outline: none;
+            user-select: auto;
+        }
+
+        .rounds-bar {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 184, 0, 0.3);
+            border-radius: 10px;
+            padding: 6px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--gold);
+        }
+
+        .secret-info-bar {
+            background: rgba(127, 0, 255, 0.2);
+            border: 1px solid var(--secondary-neon);
+            border-radius: 10px;
+            padding: 6px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .toast-notification {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(90deg, #ff0055, #7f00ff);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            transition: 0.4s ease;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0;
+            text-align: center;
+            width: 85%;
+        }
+        .toast-notification.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        .toast-guess-feedback { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:5px; font-size:11px; }
+        .toast-feedback-item { display:inline-flex; align-items:center; gap:4px; padding:3px 7px; border-radius:9px; background:rgba(0,0,0,.22); }
+        .toast-feedback-item.correct { color:#00ff87; }
+        .toast-feedback-item.misplaced { color:#ffcc00; }
+        .toast-feedback-item b { font-size:14px; }
+        .connection-status { position:absolute; top:52px; left:18px; font-size:9px; color:#7fffd4; opacity:0; transition:.25s; pointer-events:none; }
+        .connection-status.show { opacity:1; }
+
+        /* إشعار مميز عند اكتشاف الرقم الصحيح */
+        .correct-guess-popup {
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(.82);
+            width: min(88vw, 420px); padding: 22px 20px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, rgba(8,12,28,.98), rgba(20,8,45,.98));
+            border: 2px solid #00eaff;
+            box-shadow: 0 0 18px rgba(0,234,255,.45), 0 0 45px rgba(127,0,255,.3);
+            color: #fff; text-align: center; z-index: 9999;
+            opacity: 0; pointer-events: none; transition: .28s ease; direction: rtl;
+        }
+        .correct-guess-popup.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .correct-guess-popup .popup-title { font-size: 20px; font-weight: 900; color: #00eaff; margin-bottom: 10px; }
+        .correct-guess-popup .popup-name { font-size: 15px; color: #d8cfff; margin-bottom: 8px; }
+        .correct-guess-popup .popup-code {
+            display: inline-block; direction: ltr; letter-spacing: 7px;
+            font-size: 30px; font-weight: 900; color: #fff; padding: 8px 16px;
+            border-radius: 12px; background: rgba(0,234,255,.10);
+            border: 1px solid rgba(0,234,255,.45); text-shadow: 0 0 12px rgba(0,234,255,.8);
+        }
+        .correct-guess-popup .popup-sub { margin-top: 10px; font-size: 12px; color: #aab2c8; }
+        .correct-guess-popup .popup-progress {
+            margin-top: 15px; height: 3px; border-radius: 5px;
+            background: linear-gradient(90deg, #00eaff, #7f00ff);
+            animation: popupProgress 2.7s linear forwards;
+        }
+        @keyframes popupProgress { from { width: 100%; } to { width: 0%; } }
+
+        .history-board {
+            flex: 1;
+            min-height: 200px;
+            max-height: 260px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .history-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            border-right: 3px solid var(--primary-neon);
+        }
+        .digits-guess {
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: var(--primary-neon);
+            direction: ltr;
+            display: inline-block;
+        }
+        .feedback-dots { display: flex; gap: 4px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot.correct { background-color: var(--green-dot); box-shadow: 0 0 6px var(--green-dot); }
+        .dot.misplaced { background-color: var(--yellow-dot); box-shadow: 0 0 6px var(--yellow-dot); }
+        .dot.wrong { background-color: var(--gray-dot); }
+
+        .input-display {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 4px 0;
+            direction: ltr;
+        }
+        .digit-box {
+            width: 48px;
+            height: 48px;
+            border: 2px solid rgba(0, 242, 254, 0.4);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 22px;
+            font-weight: bold;
+            background: rgba(0,0,0,0.25);
+        }
+
+        .keypad { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 4px; 
+            margin-top: auto;
+        }
+        .keypad .btn { 
+            padding: 7px; 
+            font-size: 13px; 
+            border-radius: 8px;
+            position: relative;
+        }
+        .keypad .btn-num.excluded {
+            background: rgba(255, 0, 85, 0.15) !important;
+            color: #ff4d4d !important;
+            text-decoration: line-through;
+            border: 1px solid rgba(255,0,85,0.4);
+            opacity: 0.6;
+        }
+        .keypad .btn-submit {
+            grid-column: span 3;
+            padding: 8px;
+            font-size: 13px;
+        }
+        
+
+        /* GUESS IT refinements */
+        .gx-history-row { font-size: 11px !important; padding: 5px 8px !important; gap: 6px; }
+        .gx-history-code { font-size: 13px !important; letter-spacing: 2px !important; }
+        .gx-history-meta { font-size: 9px !important; opacity: .78; }
+        .gx-history-board { max-height: 320px !important; min-height: 150px !important; gap: 4px !important; padding: 6px !important; }
+        .gx-input-display { gap: 5px !important; margin: 3px 0 !important; align-items: center; }
+        .gx-input-display .digit-box { width: 40px !important; height: 40px !important; font-size: 19px !important; border-radius: 8px !important; }
+        .gx-inline-submit { width: 40px; height: 40px; padding: 0 !important; border-radius: 8px !important; font-size: 11px !important; display:flex; align-items:center; justify-content:center; line-height:1.1; }
+        .gx-keypad { gap: 3px !important; margin-top: 4px !important; }
+        .gx-keypad .btn { padding: 6px !important; min-height: 32px; font-size: 12px !important; }
+        .gx-keypad .gx-submit { display:none !important; }
+        .gx-num.gx-pressing { transform: scale(.96); filter: brightness(1.25); }
+        #guessit-create input, #guessit-create select, #guessit-join input, #guessit-join select, .gx-text-input { color:#fff !important; -webkit-text-fill-color:#fff !important; }
+        #guessit-create input::placeholder, #guessit-join input::placeholder, .gx-text-input::placeholder { color:rgba(255,255,255,.55) !important; }
+
+        .timer-bar { height: 3px; background: var(--primary-neon); width: 100%; transition: width 1s linear; border-radius: 2px; }
+
+        .btn-disabled {
+            opacity: 0.3;
+            pointer-events: none;
+            background: rgba(255, 255, 255, 0.02) !important;
+        }
+
+        .spinner {
+            width: 35px;
+            height: 35px;
+            border: 3px solid rgba(0, 242, 254, 0.1);
+            border-top: 3px solid var(--primary-neon);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .chat-modal {
+            display: none;
+            flex-direction: column;
+            background: rgba(10, 14, 28, 0.95);
+            border: 1px solid var(--primary-neon);
+            border-radius: 12px;
+            padding: 8px;
+            gap: 6px;
+            height: 140px;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 11px;
+        }
+        .msg {
+            padding: 4px 8px;
+            border-radius: 6px;
+            max-width: 85%;
+            word-break: break-word;
+        }
+        .msg.me { background: var(--secondary-neon); align-self: flex-start; }
+        .msg.other { background: rgba(255,255,255,0.1); align-self: flex-end; }
+        .chat-input-row { display: flex; gap: 5px; }
+        .chat-input-row input { text-align: right; font-size: 11px; padding: 5px; }
+
+        .room-share-box {
+            display: flex;
+            gap: 6px;
+            margin-top: 4px;
+        }
+        .room-share-box .btn { flex: 1; padding: 8px; font-size: 12px; }
+
+        /* المقاعد وقائمة المنتظرين */
+        .seats-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 10px 0;
+        }
+        .seat-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px dashed rgba(0, 242, 254, 0.3);
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+        .seat-card.filled {
+            background: rgba(0, 242, 254, 0.1);
+            border: 1px solid var(--primary-neon);
+        }
+        .seat-card.selected-opponent {
+            border: 2px solid var(--green-dot);
+            background: rgba(0, 255, 135, 0.15);
+        }
+
+        #voice-btn {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            touch-action: manipulation;
+        }
+        #remote-audio {
+            display: none;
+        }
+        @media (max-width: 600px) {
+            #voice-btn { width: 42px; height: 42px; }
+        }
+    
+/* ===== Spectator Arena + In-Game Result Modal ===== */
+.spectator-arena{display:flex;flex-direction:column;gap:10px;margin-top:10px}.spectator-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.spectator-column{min-width:0;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:8px}.spectator-column-title{text-align:center;font-size:12px;font-weight:800;color:var(--primary-neon);padding:6px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px}.spectator-feed{max-height:360px;min-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}.spectator-feed .spectator-row{margin:0}.spectator-live-note{text-align:center;font-size:11px;color:var(--green-dot);font-weight:700}.spectator-feed::-webkit-scrollbar{width:4px}.spectator-feed::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:8px}
+.spectator-score{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border:1px solid rgba(0,229,255,.35);border-radius:14px;background:linear-gradient(135deg,rgba(0,229,255,.10),rgba(127,0,255,.12));font-weight:800}
+.spectator-players{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.spectator-player{padding:9px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);text-align:center}
+.spectator-player strong{display:block;color:var(--primary-neon);font-size:15px}
+.spectator-row{display:flex;justify-content:space-between;gap:8px;align-items:center;background:rgba(0,0,0,.34);padding:9px 10px;border-radius:10px;border-right:3px solid var(--primary-neon);animation:spectatorIn .25s ease}
+.spectator-row .spectator-guess-name{font-weight:700}
+.spectator-row .spectator-guess{font-size:16px;letter-spacing:3px;direction:ltr;color:var(--primary-neon);font-weight:900}
+.spectator-row .feedback-dots{display:flex;gap:3px;justify-content:flex-start}
+.spectator-final{margin-top:8px;padding:14px;border-radius:16px;border:1px solid var(--gold);background:linear-gradient(135deg,rgba(255,196,0,.10),rgba(127,0,255,.12));text-align:center}
+.spectator-final .winner{font-size:20px;font-weight:900;color:var(--gold);margin-bottom:8px}
+.spectator-secrets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.spectator-secret{padding:8px;border-radius:10px;background:rgba(0,0,0,.35)}
+.spectator-secret b{display:block;color:#fff;margin-bottom:3px}
+.spectator-secret span{font-size:19px;letter-spacing:4px;color:var(--gold);direction:ltr;display:block}
+.game-result-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.72);backdrop-filter:blur(7px);z-index:9999;opacity:0;pointer-events:none;transition:.25s ease}
+.game-result-overlay.show{opacity:1;pointer-events:auto}
+.game-result-card{width:min(430px,94vw);border:1px solid rgba(255,255,255,.2);border-radius:24px;background:linear-gradient(160deg,#10131d,#171125);box-shadow:0 20px 70px rgba(0,0,0,.65),0 0 35px rgba(0,229,255,.12);padding:22px;text-align:center;transform:translateY(18px) scale(.97);transition:.28s ease}
+.game-result-overlay.show .game-result-card{transform:none}
+.spectator-request-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);z-index:12000}
+.spectator-request-overlay.show{display:flex}
+.spectator-request-card{width:min(430px,94vw);background:linear-gradient(145deg,#101426,#080b16);border:1px solid rgba(0,198,255,.35);border-radius:20px;padding:24px;box-shadow:0 20px 70px rgba(0,0,0,.6),0 0 35px rgba(0,198,255,.12);text-align:center}
+.spectator-request-actions{display:flex;gap:10px;margin-top:18px}.spectator-request-actions .btn{flex:1}
+.spectator-live-badge{font-size:11px;color:#79f2a4;margin-bottom:8px}
+
+.game-result-kicker{font-size:12px;color:#aab2c7;margin-bottom:6px}
+.game-result-title{font-size:25px;font-weight:900;color:var(--primary-neon);margin-bottom:14px}
+.game-result-winner{font-size:18px;font-weight:800;color:#fff;margin-bottom:14px}
+.game-result-score{font-size:16px;color:#d8dced;margin-bottom:14px}
+.game-result-secret-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.game-result-secret{padding:10px;border-radius:13px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08)}
+.game-result-secret .name{font-size:12px;color:#aab2c7;margin-bottom:4px}
+.game-result-secret .code{font-size:21px;letter-spacing:4px;color:var(--gold);font-weight:900;direction:ltr}
+.game-result-next{margin-top:16px;width:100%}
+@keyframes spectatorIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:700px){.spectator-columns{grid-template-columns:1fr 1fr}.spectator-feed{min-height:250px;max-height:320px}} @media(max-width:430px){.spectator-columns{gap:6px}.spectator-column{padding:5px}.spectator-column-title{font-size:10px}.spectator-row{padding:7px 6px;font-size:10px}.spectator-row .spectator-guess{font-size:12px;letter-spacing:2px}.spectator-feed{min-height:220px}}
+
+
+/* --- Guess It: unified modern layout --- */
+#guessit-menu .card, #guessit-create .card, #guessit-join .card, #guessit-lobby .card, #guessit-game .card{
+    width:100%;
+    padding:22px;
+    border-radius:20px;
+}
+#guessit-menu .card > h2, #guessit-create .card > h2, #guessit-join .card > h2, #guessit-lobby .card > h2{
+    margin-bottom:8px;
+    text-align:center;
+}
+#guessit-menu .card > p{
+    text-align:center;
+    color:#aab2c8;
+    font-size:13px;
+    margin:0 0 18px;
+    line-height:1.7;
+}
+#guessit-menu .btn, #guessit-create .btn, #guessit-join .btn, #guessit-lobby .btn, #guessit-game .btn{
+    width:100%;
+    margin-top:10px;
+    min-height:46px;
+}
+.guessit-form{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.guessit-form label{display:block;color:#b9c0d5;font-size:12px;font-weight:700;margin-top:2px}
+.guessit-form .text-input{margin-top:5px;width:100%;min-height:46px}
+.guessit-option-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.guessit-code{
+    direction:ltr;text-align:center;font-size:24px;font-weight:900;letter-spacing:6px;
+    color:var(--primary-neon);background:rgba(0,0,0,.35);border:1px solid rgba(0,242,254,.22);
+    border-radius:14px;padding:13px 10px;margin:12px 0;
+}
+#gx-players{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+#gx-status,#gx-host{text-align:center;color:#b9c0d5;line-height:1.7;margin:6px 0}
+#gx-history{margin-top:14px;display:flex;flex-direction:column;gap:8px;max-height:310px;overflow:auto}
+.gx-history-item{padding:11px 13px;border-radius:12px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gx-history-item .gx-h-code{direction:ltr;letter-spacing:3px;font-weight:900;color:#fff}
+.gx-history-item .gx-h-result{font-size:11px;color:#9fa8c0;text-align:left}
+@media(max-width:430px){#guessit-menu .card,#guessit-create .card,#guessit-join .card,#guessit-lobby .card,#guessit-game .card{padding:18px}.guessit-option-row{grid-template-columns:1fr}.guessit-code{font-size:20px;letter-spacing:4px}}
+
+/* ===== GUESS IT GAME UI v8 ===== */
+.gx-game-card{max-width:620px;margin:0 auto;padding:16px 14px 20px}.gx-topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.gx-round-pill,.gx-turn-pill{padding:8px 12px;border-radius:12px;background:rgba(0,242,254,.08);border:1px solid rgba(0,242,254,.2);font-size:12px;font-weight:900}.gx-turn-pill{color:#00f2fe}.gx-player-focus{text-align:center;font-size:20px;font-weight:1000;margin:10px 0 12px;color:#fff}.gx-scorebar{display:flex;gap:7px;overflow:auto;padding:3px 0 10px;scrollbar-width:none}.gx-scorebar span{white-space:nowrap;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);font-size:10px}.gx-history-board{max-height:300px;min-height:70px;margin:8px 0 12px;overflow-y:auto;overflow-x:hidden;contain:content;}.gx-history-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 11px;margin-bottom:7px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}.gx-history-code{font-size:17px;letter-spacing:4px;font-weight:1000;direction:ltr;color:#fff}.gx-history-meta{font-size:10px;color:#aab2c8;margin-top:3px}.gx-history-row .feedback-dots{justify-content:flex-end}.gx-input-display{margin:8px auto 12px;justify-content:center}.gx-keypad{grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}.gx-keypad .btn{min-height:42px}.gx-keypad .gx-submit{grid-column:1/-1}.gx-ready-panel{margin:10px 0;min-height:38px}.gx-ready-box{padding:11px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);text-align:center;font-size:11px}.gx-ready-list{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:7px}.gx-ready-list span{padding:5px 8px;border-radius:9px;background:rgba(0,242,254,.08);color:#bcefff}.gx-action.delete{color:#ff6b7a}.gx-num.gx-excluded{opacity:.28;text-decoration:line-through}.gx-submit:disabled{opacity:.35;filter:grayscale(.5)}
+.gx-flash{position:fixed;inset:0;pointer-events:none;z-index:9998;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .18s}.gx-flash.show{opacity:1}.gx-flash-card{min-width:260px;max-width:88vw;padding:20px 18px;border-radius:18px;background:rgba(7,12,25,.96);border:1px solid rgba(0,242,254,.35);box-shadow:0 0 28px rgba(0,242,254,.2),0 18px 70px rgba(0,0,0,.45);text-align:center;transform:scale(.92);transition:transform .18s}.gx-flash.show .gx-flash-card{transform:scale(1)}.gx-flash-name{font-size:17px;font-weight:1000;margin-bottom:10px}.gx-flash-lamps{display:flex;justify-content:center;gap:7px}.gx-lamp{width:18px;height:18px;border-radius:50%;box-shadow:0 0 12px currentColor}.gx-lamp.correct{background:#00ff87;color:#00ff87}.gx-lamp.misplaced{background:#ffcc00;color:#ffcc00}.gx-lamp.wrong{background:#202638;color:#202638;box-shadow:none}.gx-win-card{padding:24px 18px;border-radius:20px;background:rgba(7,12,25,.98);border:1px solid rgba(0,242,254,.35);text-align:center}.gx-win-title{font-size:22px;font-weight:1000;color:#00f2fe}.gx-win-code{font-size:26px;letter-spacing:6px;color:#fff;font-weight:1000;margin:12px 0}.gx-win-score{font-size:12px;color:#aab2c8}.gx-final-list{margin-top:12px;display:flex;flex-direction:column;gap:7px}.gx-final-row{display:flex;justify-content:space-between;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.05)}
+@media(max-width:430px){.gx-game-card{padding:13px 10px 16px}.gx-player-focus{font-size:18px}.gx-history-board{max-height:230px}.gx-history-row{padding:8px}.gx-history-code{font-size:15px;letter-spacing:3px}.gx-keypad{gap:6px}.gx-keypad .btn{min-height:40px}}
+
+.gx-history-board{min-height:210px!important;max-height:330px!important}.gx-keypad .btn{min-height:36px!important;height:36px!important;font-size:12px!important}.gx-input-display .digit-box{width:58px;height:58px}.gx-history-meta{color:#9fa8c0}.gx-flash{z-index:9999!important}.gx-flash-card{width:min(300px,82vw)!important;padding:8px 10px!important}.gx-flash-name{font-size:12px!important}.gx-lamp{width:12px!important;height:12px!important}</style>
+
+<style id="gx-v9-style">
+.gx-game-card{max-width:520px;margin:0 auto;padding:14px 12px 16px}.gx-topbar{gap:7px;margin-bottom:8px}.gx-round-pill,.gx-turn-pill{font-size:11px;padding:7px 10px}.gx-player-focus{font-size:20px;margin:8px 0 6px;min-height:28px}.gx-scorebar{gap:5px;margin:6px 0 9px}.gx-scorebar span{font-size:10px;padding:5px 7px}.gx-history-board{max-height:250px;min-height:130px;margin:8px 0;border-radius:15px}.gx-history-row{padding:9px 10px;gap:8px}.gx-history-code{font-size:18px;letter-spacing:4px}.gx-history-meta{font-size:9px}.feedback-dots{gap:4px}.feedback-dots .dot{width:11px;height:11px}.gx-input-display{min-height:76px;margin:9px auto 12px;padding:10px 12px;gap:7px;border-radius:16px}.gx-input-display .digit-box{width:54px;height:54px;font-size:27px;border-radius:12px}.gx-keypad{max-width:360px;margin:0 auto;gap:6px}.gx-keypad .btn{min-height:38px;height:38px;padding:4px 6px;font-size:13px;border-radius:10px}.gx-keypad .gx-submit{min-height:42px;height:42px}.gx-flash{align-items:flex-start;justify-content:center;padding-top:12px}.gx-flash-card{min-width:0;width:min(330px,88vw);padding:10px 12px;border-radius:14px}.gx-flash-name{font-size:13px;margin-bottom:6px}.gx-flash-lamps{gap:5px}.gx-lamp{width:13px;height:13px;box-shadow:0 0 8px currentColor}.gx-lamp.wrong{box-shadow:none}.gx-num.gx-excluded{opacity:.3;text-decoration:line-through;transform:scale(.96)}.gx-num.gx-excluded::after{content:'↺';display:block;font-size:8px;line-height:7px;opacity:.8}.gx-win-card{max-width:430px;margin:0 auto;padding:20px 14px}.gx-podium{display:flex;align-items:flex-end;justify-content:center;gap:7px;margin:16px auto 10px}.gx-podium-item{width:31%;padding:10px 5px;border-radius:12px 12px 5px 5px;background:rgba(0,242,254,.07);border:1px solid rgba(0,242,254,.16)}.gx-podium-item.first{min-height:110px;border-color:rgba(255,210,70,.55);box-shadow:0 0 20px rgba(255,210,70,.12)}.gx-podium-rank{font-size:18px;font-weight:1000}.gx-podium-name{font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.gx-podium-score{font-size:10px;color:#bcefff;margin-top:4px}.gx-final-row{display:flex;justify-content:space-between;padding:8px 9px;margin-top:5px;border-radius:9px;background:rgba(255,255,255,.04);font-size:11px}.gx-final-row.champion{border:1px solid rgba(255,210,70,.35);background:rgba(255,210,70,.07)}
+</style>
+
+<style id="gx-v10-style">
+.gx-game-card input,.gx-game-card .text-input,.guessit-form input,.guessit-form select{color:#fff!important;background:rgba(255,255,255,.075)!important;border:1px solid rgba(0,242,254,.28)!important;font-weight:700}
+.gx-game-card .gx-history-board{min-height:185px;max-height:300px;margin:6px 0 10px}
+.gx-game-card .gx-history-row{grid-template-columns:1fr auto}
+.gx-game-card .gx-keypad{max-width:340px;gap:5px}
+.gx-game-card .gx-keypad .btn{min-height:36px;height:36px;font-size:12px}
+.gx-game-card .gx-input-display{min-height:82px}
+.gx-round-result{position:fixed;inset:0;z-index:15000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.78);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:.25s}
+.gx-round-result.show{opacity:1;pointer-events:auto}
+.gx-round-result-card{width:min(420px,94vw);padding:22px 16px;border-radius:24px;text-align:center;background:linear-gradient(160deg,#0e1426,#180d2c);border:1px solid rgba(0,242,254,.4);box-shadow:0 20px 80px rgba(0,0,0,.7),0 0 35px rgba(0,242,254,.12)}
+.gx-round-result-title{font-size:24px;font-weight:1000;color:#00f2fe}.gx-round-result-winner{font-size:17px;font-weight:900;margin:8px 0}.gx-round-result-code{font-size:28px;letter-spacing:6px;direction:ltr;color:#fff;font-weight:1000;margin:12px 0;padding:9px;border-radius:13px;background:rgba(0,242,254,.07);border:1px solid rgba(0,242,254,.2)}
+.gx-round-ranking{margin:12px 0;display:flex;flex-direction:column;gap:6px}.gx-round-rank-row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.045);font-size:11px}.gx-round-rank-row:first-child{border:1px solid rgba(255,210,70,.3)}
+.gx-final-note{font-size:12px;color:#aab2c8;margin-top:7px}.gx-scorebar span.me-score{border-color:rgba(0,255,135,.45);box-shadow:0 0 10px rgba(0,255,135,.08)}
+</style>
+
+<style>
+#gx-chat-panel{display:none;position:absolute;left:12px;right:12px;bottom:74px;z-index:80;
+ background:rgba(8,12,22,.97);border:1px solid rgba(0,242,254,.35);border-radius:14px;
+ padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#gx-chat-messages{max-height:170px;overflow:auto;display:flex;flex-direction:column;gap:6px;
+ font-size:12px;text-align:right;margin-bottom:8px}
+.gx-chat-msg{padding:6px 9px;border-radius:9px;background:rgba(255,255,255,.07);line-height:1.4}
+.gx-chat-msg.mine{border-right:3px solid #00f2fe}
+.gx-chat-row{display:flex;gap:6px}.gx-chat-row input{flex:1;min-width:0}
+.gx-chat-toast{position:fixed;left:12px;right:12px;bottom:78px;z-index:90;display:flex;
+ flex-direction:column;align-items:center;gap:5px;pointer-events:none}
+.gx-chat-toast .item{max-width:92%;padding:7px 12px;border-radius:12px;background:rgba(8,12,22,.94);
+ border:1px solid rgba(0,242,254,.28);font-size:12px;animation:gxMsgIn .18s ease-out}
+@keyframes gxMsgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#gx-voice-btn.active{border-color:#00f2fe;box-shadow:0 0 14px rgba(0,242,254,.3)}
+</style>
+
+<script>
+/* V30 server deployment: use the same HTTPS origin for the self-hosted PeerServer. */
+(function(){
+  const C=window.GAME_CONFIG||{};
+  window.createGamePeer=function(id,opts){
+    let options={...(opts||{})};
+    options.host=C.peerHost || location.hostname;
+    options.path=C.peerPath || '/peerjs';
+    options.port=Number(C.peerPort || (location.port ? location.port : (location.protocol==='https:'?443:80)));
+    options.secure=(C.peerSecure!==undefined)?!!C.peerSecure:(location.protocol==='https:');
+    options.config={iceServers:(C.iceServers&&C.iceServers.length)?C.iceServers:[
+      {urls:'stun:stun.l.google.com:19302'}
+    ]};
+    options.debug=options.debug??0;
+    return id===undefined ? new Peer(options) : new Peer(id,options);
+  };
+})();
+</script>
+</head>
+<body>
+
+<div class="game-container">
+    <div id="toast" class="toast-notification">تخمين الخصم: ----</div>
+    <div id="connection-status" class="connection-status">الاتصال مستقر</div>
+
+    <div class="header-wrapper">
+        <div class="header">
+            <div class="crown-icon">👑</div>
+            <div class="title">MIND CODE</div>
+            <div class="subtitle">تحدي العقول والشفرات</div>
+        </div>
+
+        <div class="top-icons" id="top-comm-icons" style="display: none;">
+            <button class="icon-btn" id="voice-btn" onclick="toggleVoiceChat()" title="المحادثة الصوتية">
+                🎙️
+            </button>
+            <button class="icon-btn" onclick="toggleChatModal()" title="الدردشة النصية">
+                💬
+                <div class="badge-dot" id="chat-badge"></div>
+            </button>
+        </div>
+    </div>
+
+    <!-- 1. الواجهة الرئيسية -->
+    <div id="guessit-menu" class="screen"><div class="card"><h2 style="color:#00f2fe">خمنها صح</h2><p>تحدي جماعي من 2 إلى 5 لاعبين — خمن الرقم السري وكن أول من يصل للحل.</p><button class="btn btn-online" onclick="guessItShowCreate()">إنشاء غرفة</button><button class="btn" onclick="guessItShowJoin()">الدخول للغرفة</button><button class="btn btn-outline" onclick="showScreen('main-menu')">رجوع</button></div></div>
+    <div id="guessit-create" class="screen"><div class="card"><h2>إنشاء غرفة — خمنها صح</h2><div class="guessit-form"><label>اسمك<input id="gx-name" class="text-input" placeholder="اكتب اسمك"></label><div class="guessit-option-row"><label>عدد اللاعبين<select id="gx-max" class="text-input"><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>عدد الجولات<select id="gx-rounds" class="text-input"><option>3</option><option>5</option><option>10</option><option>20</option></select></label></div><label>عدد الأرقام<select id="gx-len" class="text-input"><option>4</option><option>5</option></select></label><label><input type="checkbox" id="gx-zero" checked> السماح بالصفر</label><label><input type="checkbox" id="gx-repeat"> تكرار الأرقام</label></div><button class="btn btn-online" onclick="gxCreate()">إنشاء الغرفة</button><button class="btn btn-outline" onclick="showScreen('guessit-menu')">رجوع</button></div></div>
+    <div id="guessit-join" class="screen"><div class="card"><h2>الدخول للغرفة</h2><div class="guessit-form"><label>اسمك<input id="gx-join-name" class="text-input" placeholder="اكتب اسمك"></label><label>كود الغرفة<input id="gx-room" class="text-input" placeholder="اكتب كود الغرفة المكون من 9 أرقام" inputmode="numeric" maxlength="9"></label></div><button class="btn btn-online" onclick="gxJoin()">دخول الغرفة</button><button class="btn btn-outline" onclick="showScreen('guessit-menu')">رجوع</button></div></div>
+    <div id="guessit-lobby" class="screen"><div class="card"><h2>غرفة خمنها صح</h2><div id="gx-room-code" class="guessit-code"></div><div id="gx-players"></div><div id="gx-status"></div><div id="gx-host"></div>
+        </div></div>
+    <div id="guessit-game" class="screen">
+      <div class="card gx-game-card">
+        <div class="gx-topbar">
+          <div class="gx-round-pill" id="gx-round"></div>
+          <div class="gx-turn-pill" id="gx-turn">دورك الآن</div>
+        </div>
+        <div class="gx-player-focus" id="gx-player-focus"></div>
+        <div class="gx-scorebar" id="gx-score"></div>
+        <div id="gx-notice" class="toast"></div>
+        <div class="history-board gx-history-board" id="gx-history"></div>
+        <div class="input-display gx-input-display" id="gx-boxes"></div>
+        <div class="keypad gx-keypad" id="gx-keypad">
+          <button class="btn btn-num gx-num" data-num="1">1</button><button class="btn btn-num gx-num" data-num="2">2</button><button class="btn btn-num gx-num" data-num="3">3</button>
+          <button class="btn btn-num gx-num" data-num="4">4</button><button class="btn btn-num gx-num" data-num="5">5</button><button class="btn btn-num gx-num" data-num="6">6</button>
+          <button class="btn btn-num gx-num" data-num="7">7</button><button class="btn btn-num gx-num" data-num="8">8</button><button class="btn btn-num gx-num" data-num="9">9</button>
+          <button class="btn gx-action delete" onclick="gxDelete()">حذف</button><button class="btn btn-num gx-num" data-num="0" id="gx-key-0">0</button>
+        </div>
+        <div class="gx-ready-panel" id="gx-ready-panel"></div>
+        
+      </div>
+    </div>
+    <div id="main-menu" class="screen active">
+        <button class="btn btn-daily" onclick="playClickSound(); startDailyChallenge();">📅 التحدي اليومي (تدريب)</button>
+        <button class="btn btn-ai" onclick="playClickSound(); showScreen('ai-config-menu');">🤖 تحدي الذكاء الاصطناعي</button>
+        <button class="btn btn-online" onclick="playClickSound(); showScreen('online-config-menu');">🌐 إنشاء غرفة أونلاين</button>
+        <button class="btn btn-outline" onclick="playClickSound(); showScreen('join-menu');">🔗 انضمام لغرفة أونلاين</button>
+        <button class="btn" onclick="playClickSound(); showScreen('guessit-menu');">خمنها صح</button>
+    </div>
+
+    <!-- 2. إعدادات الكمبيوتر -->
+    <div id="ai-config-menu" class="screen">
+        <div class="setting-group">
+            <span class="setting-label">اسمك في اللعبة:</span>
+            <input type="text" id="ai-player-name" placeholder="أدخل اسمك..." value="لاعب 1">
+        </div>
+        <div class="setting-group">
+            <span class="setting-label">مستوى ذكاء الكمبيوتر:</span>
+            <div class="options-grid">
+                <div class="opt-btn selected" onclick="selectOpt(this, 'aiLevel', 'easy')">مبتدئ</div>
+                <div class="opt-btn" onclick="selectOpt(this, 'aiLevel', 'medium')">متوسط</div>
+                <div class="opt-btn" onclick="selectOpt(this, 'aiLevel', 'hard')">ماستر</div>
+            </div>
+        </div>
+        <div class="setting-group">
+            <span class="setting-label">عدد الجولات الفائزة بها (الفورة):</span>
+            <div class="options-grid">
+                <div class="opt-btn selected" onclick="selectOpt(this, 'totalRounds', 1)">1 جولة</div>
+                <div class="opt-btn" onclick="selectOpt(this, 'totalRounds', 3)">3 جولات</div>
+                <div class="opt-btn" onclick="selectOpt(this, 'totalRounds', 5)">5 جولات</div>
+                <div class="opt-btn" onclick="selectOpt(this, 'totalRounds', 10)">10 جولات</div>
+                <div class="opt-btn" onclick="selectOpt(this, 'totalRounds', 20)">20 جولة</div>
+            </div>
+        </div>
+        <div class="setting-group">
+            <span class="setting-label">طول الشفرة:</span>
+            <div class="options-grid">
+                <div class="opt-btn selected" onclick="selectOpt(this, 'length', 4)">4 أرقام</div>
+                <div class="opt-btn" onclick="selectOpt(this, 'length', 5)">5 أرقام</div>
+            </div>
+        </div>
+        <div class="setting-group">
+            <div class="checkbox-row">
+                <span>السماح بالرقم صفر (0):</span>
+                <input type="checkbox" id="ai-allow-zero" checked>
+            </div>
+            <div class="checkbox-row">
+                <span>تكرار الأرقام في الشفرة:</span>
+                <input type="checkbox" id="ai-allow-repeat">
+            </div>
+        </div>
+        <button class="btn btn-ai" onclick="playClickSound(); startAIGame();">ابدأ التحدي ضد الكمبيوتر 🚀</button>
+        <button class="btn" onclick="playClickSound(); showScreen('main-menu');">رجوع</button>
+    </div>
+
+    <!-- 3. إعدادات الغرفة أونلاين -->
+    <div id="online-config-menu" class="screen">
+        <div class="setting-group">
+            <span class="setting-label">اسمك في اللعبة:</span>
+            <input type="text" id="host-name-input" placeholder="اكتب اسمك..." value="المنشئ">
+        </div>
+        <div class="setting-group">
+            <span class="setting-label">رقمك السري للجولة الأولى (اختياري):</span>
+            <input type="text" id="custom-secret" placeholder="اتركه فارغاً للتعبئة التلقائية..." maxlength="6" style="direction: ltr;">
+        </div>
+        <div class="setting-group">
+            <span class="setting-label">عدد جولات الفورة:</span>
+            <div class="options-grid">
+                <div class="opt-btn selected" onclick="selectOpt(this, 'totalRounds', 1)">1 جولة</div>
+                <div class="opt-btn" onclick="selectOpt(this, 'totalRounds', 3)">3 جولات</div>
+                <div class="opt-btn" onclick="selectOpt(this, 'totalRounds', 5)">5 جولات</div>
+                <div class="opt-btn" onclick="selectOpt(this, 'totalRounds', 10)">10 جولات</div>
+                <div class="opt-btn" onclick="selectOpt(this, 'totalRounds', 20)">20 جولة</div>
+            </div>
+        </div>
+        <div class="setting-group">
+            <span class="setting-label">مؤقت الدور (Timer):</span>
+            <div class="options-grid">
+                <div class="opt-btn selected" onclick="selectOpt(this, 'timer', 0)">بدون</div>
+                <div class="opt-btn" onclick="selectOpt(this, 'timer', 15)">15ث</div>
+                <div class="opt-btn" onclick="selectOpt(this, 'timer', 30)">30ث</div>
+            </div>
+        </div>
+        <div class="setting-group">
+            <span class="setting-label">طول الشفرة:</span>
+            <div class="options-grid">
+                <div class="opt-btn selected" onclick="selectOpt(this, 'length', 4)">4</div>
+                <div class="opt-btn" onclick="selectOpt(this, 'length', 5)">5</div>
+            </div>
+        </div>
+        <div class="setting-group">
+            <div class="checkbox-row">
+                <span>السماح بالرقم صفر (0):</span>
+                <input type="checkbox" id="allow-zero" checked>
+            </div>
+            <div class="checkbox-row">
+                <span>تكرار الأرقام في الشفرة:</span>
+                <input type="checkbox" id="allow-repeat">
+            </div>
+        </div>
+        <button class="btn btn-online" onclick="playClickSound(); createRoom();">إنشاء الغرفة الآن 🌐</button>
+        <button class="btn" onclick="playClickSound(); showScreen('main-menu');">إلغاء</button>
+    </div>
+
+    <!-- 4. شاشة غرفة الانتظار والمقاعد 3 -->
+    <div id="lobby-menu" class="screen">
+        <p style="text-align: center; font-size: 12px;">كود الغرفة الخاص بك (شاركه للدخول):</p>
+        <h2 id="room-code-display" style="text-align: center; color: var(--primary-neon); letter-spacing: 4px; background: rgba(0,0,0,0.4); padding: 8px; border-radius: 8px;">------</h2>
+        
+        <div class="room-share-box">
+            <button class="btn btn-online" onclick="copyRoomCode()">نسخ الكود 📋</button>
+            <button class="btn btn-ai" onclick="shareRoomCode()">مشاركة 📤</button>
+        </div>
+
+        <span class="setting-label" style="margin-top: 10px;">المنافسون المتاحون (اختر من بين الـ 3 مقاعد):</span>
+        <div class="seats-container" id="seats-container">
+            <div class="seat-card"><span>مقعد 1:</span> <strong style="color: #666;">في الانتظار...</strong></div>
+            <div class="seat-card"><span>مقعد 2:</span> <strong style="color: #666;">في الانتظار...</strong></div>
+            <div class="seat-card"><span>مقعد 3:</span> <strong style="color: #666;">في الانتظار...</strong></div>
+        </div>
+
+        <button class="btn btn-online btn-disabled" id="start-online-btn" onclick="playClickSound(); startSelectedMatch();">بدء اللعب مع المنافس المختار ⚔️</button>
+        <button class="btn" onclick="playClickSound(); clearSessionData(); showScreen('main-menu');">إلغاء الغرفة</button>
+    </div>
+
+    <!-- 5. شاشة الانضمام لغرفة -->
+    <div id="join-menu" class="screen">
+        <div class="setting-group">
+            <span class="setting-label">اسمك في اللعبة:</span>
+            <input type="text" id="join-name-input" placeholder="اكتب اسمك..." value="لاعب انضمام">
+        </div>
+        <span class="setting-label">أدخل كود الغرفة الخاص بزميلك:</span>
+        <input type="text" id="join-code-input" placeholder="مثال: 472913" style="direction: ltr;">
+        <span class="setting-label" style="margin-top: 5px;">رقمك السري ليخمنه صديقك (اختياري):</span>
+        <input type="text" id="join-custom-secret" placeholder="اتركه فارغاً للتعبئة التلقائية..." maxlength="6" style="direction: ltr;">
+        <button class="btn btn-online" onclick="playClickSound(); joinRoom();">انضمام للعب ⚔️</button>
+        <button class="btn" onclick="playClickSound(); showScreen('main-menu');">رجوع</button>
+    </div>
+
+    <!-- 6. شاشة إدخال رقم سري للجولة الجديدة -->
+    <div id="new-round-menu" class="screen">
+        <h3 style="text-align: center; color: var(--gold);">جولة جديدة! 🎯</h3>
+        <div id="next-round-number" style="text-align:center;color:#00c6ff;font-weight:800;margin:8px 0 14px">الجولة التالية</div>
+        <span class="setting-label">أدخل الرقم السري الجديد الخاص بك بهذه الجولة:</span>
+        <input type="text" id="new-round-secret-input" placeholder="اتركه فارغاً للتعبئة التلقائية..." maxlength="6" style="direction: ltr;">
+        <button class="btn btn-online" onclick="playClickSound(); submitNextRoundSecret();">تأكيد الرقم</button>
+    </div>
+
+    <!-- 7. شاشة انتظار اكتمال إدخال الأرقام -->
+    <div id="waiting-round-menu" class="screen">
+        <div class="spinner"></div>
+        <h3 id="round-ready-title" style="text-align: center; color: var(--primary-neon); font-size: 15px;">تم تأكيد رقمك السري!</h3>
+        <p id="round-ready-text" style="text-align: center; font-size: 12px; color: #a0a5c0;">في انتظار تأكيد المنافس...</p>
+        <div id="round-ready-status" style="margin:12px 0;padding:10px;border-radius:10px;background:rgba(0,0,0,.25);text-align:center;font-size:12px;color:#fff;">
+            أنت: <strong id="my-round-ready-status">جاهز</strong> &nbsp;|&nbsp; المنافس: <strong id="opponent-round-ready-status">لم يؤكد بعد</strong>
+        </div>
+        <button id="host-start-next-round-btn" class="btn btn-online btn-disabled" style="display:none;" onclick="playClickSound(); startNextRoundByHost();">ابدأ الجولة الجديدة</button>
+    </div>
+
+    <!-- 8. شاشة المتفرج (Spectator View) -->
+    <div id="spectator-view" class="screen">
+        <div class="rounds-bar">
+            <span>📺 بث مباشر - متفرج</span>
+            <span id="spectator-status" style="color: var(--green-dot);">المباراة قائمة</span>
+        </div>
+        <p style="text-align: center; font-size: 12px; color: #aaa;">شاهد المباراة كأنك في المدرجات — التخمينات والنتيجة لحظة بلحظة.</p>
+        <div class="spectator-arena">
+            <div class="spectator-score"><span id="spectator-round-label">الجولة 1</span><strong id="spectator-score-text">0 - 0</strong></div>
+            <div class="spectator-players">
+                <div class="spectator-player"><strong id="spectator-player-a">اللاعب الأول</strong><span id="spectator-player-a-status">التخمينات</span></div>
+                <div class="spectator-player"><strong id="spectator-player-b">اللاعب الثاني</strong><span id="spectator-player-b-status">التخمينات</span></div>
+            </div>
+            <div class="spectator-columns">
+                <div class="spectator-column">
+                    <div class="spectator-column-title" id="spectator-col-a-title">تخمينات اللاعب الأول</div>
+                    <div class="history-board spectator-feed" id="spectator-history-a"></div>
+                </div>
+                <div class="spectator-column">
+                    <div class="spectator-column-title" id="spectator-col-b-title">تخمينات اللاعب الثاني</div>
+                    <div class="history-board spectator-feed" id="spectator-history-b"></div>
+                </div>
+            </div>
+            <div id="spectator-live-note" class="spectator-live-note">● بث مباشر</div>
+            <div id="spectator-final-panel"></div>
+        </div>
+    </div>
+
+    <!-- 9. شاشة اللعب والقتال -->
+    <div id="game-play" class="screen">
+        <div class="timer-bar" id="timer-bar"></div>
+        
+        <div class="rounds-bar">
+            <span>الجولة: <strong id="current-round-text">1</strong></span>
+            <span>النتيجة: <strong id="score-text">0 - 0</strong></span>
+        </div>
+
+        <div class="secret-info-bar">
+            <span>رقمك لخصمك: <strong id="my-secret-display" style="color: var(--gold); direction: ltr; display: inline-block;">----</strong></span>
+            <span id="turn-indicator" style="color: var(--primary-neon);">دورك الآن!</span>
+        </div>
+
+        <!-- صندوق المحادثة النصية -->
+        <div class="chat-modal" id="chat-modal">
+            <div class="chat-messages" id="chat-messages"></div>
+            <div class="chat-input-row">
+                <input type="text" id="chat-input" placeholder="اكتب رسالتك..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+                <button class="btn btn-online" style="padding: 4px 8px; font-size: 11px;" onclick="sendChatMessage()">إرسال</button>
+            </div>
+        </div>
+
+        <!-- سجل التخمينات السابق -->
+        <div class="history-board" id="history"></div>
+
+        <!-- شفرة التخمين الحالية -->
+        <div class="input-display" id="boxes-container"></div>
+
+        <!-- لوحة الأرقام المفاتيح المصغرة -->
+        <div class="keypad" id="keypad">
+            <button class="btn btn-num" id="key-1" data-num="1">1</button>
+            <button class="btn btn-num" id="key-2" data-num="2">2</button>
+            <button class="btn btn-num" id="key-3" data-num="3">3</button>
+            <button class="btn btn-num" id="key-4" data-num="4">4</button>
+            <button class="btn btn-num" id="key-5" data-num="5">5</button>
+            <button class="btn btn-num" id="key-6" data-num="6">6</button>
+            <button class="btn btn-num" id="key-7" data-num="7">7</button>
+            <button class="btn btn-num" id="key-8" data-num="8">8</button>
+            <button class="btn btn-num" id="key-9" data-num="9">9</button>
+            <button class="btn" style="color: #ff4d4d;" onclick="deleteNum()">⌫</button>
+            <button class="btn btn-num" id="key-0" data-num="0">0</button>
+            <button class="btn" style="font-size: 11px;" onclick="clearCurrentInput()">مسح</button>
+            <button class="btn btn-online btn-submit" onclick="submitGuess()">إرسال التخمين 🚀</button>
+        </div>
+    </div>
+</div>
+
+<div id="gx-round-result" class="gx-round-result">
+  <div class="gx-round-result-card">
+    <div class="gx-round-result-title">انتهت الجولة</div>
+    <div class="gx-round-result-winner" id="gx-result-winner"></div>
+    <div class="gx-round-result-code" id="gx-result-code"></div>
+    <div class="gx-final-note" id="gx-result-points"></div>
+    <div class="gx-round-ranking" id="gx-result-ranking"></div>
+    <button class="btn btn-online" onclick="gxConfirmRoundResult()">تأكيد ومتابعة</button>
+  </div>
+</div>
+
+<div id="spectator-request-overlay" class="spectator-request-overlay">
+  <div class="spectator-request-card">
+    <div class="spectator-live-badge">● طلب مشاهدة مباشر</div>
+    <h3 style="margin:8px 0;color:#fff">مشاهد يريد دخول المباراة</h3>
+    <p id="spectator-request-text" style="color:#aab1c8;margin:0;line-height:1.7"></p>
+    <div class="spectator-request-actions">
+      <button class="btn btn-online" onclick="acceptSpectatorRequest()">قبول المشاهدة</button>
+      <button class="btn btn-outline" onclick="rejectSpectatorRequest()">رفض</button>
+    </div>
+  </div>
+</div>
+
+<div id="game-result-overlay" class="game-result-overlay">
+    <div class="game-result-card">
+        <div class="game-result-kicker" id="game-result-kicker">نتيجة الجولة</div>
+        <div class="game-result-title" id="game-result-title">انتهت الجولة</div>
+        <div class="game-result-winner" id="game-result-winner"></div>
+        <div class="game-result-score" id="game-result-score"></div>
+        <div class="game-result-secret-grid">
+            <div class="game-result-secret"><div class="name" id="result-name-a"></div><div class="code" id="result-code-a"></div></div>
+            <div class="game-result-secret"><div class="name" id="result-name-b"></div><div class="code" id="result-code-b"></div></div>
+        </div>
+        <button class="btn btn-online game-result-next" id="game-result-next">متابعة</button>
+    </div>
+</div>
+<audio id="remote-audio" autoplay playsinline></audio>
+
+<script>
+    let config = { timer: 0, length: 4, allowZero: true, allowRepeat: false, aiLevel: 'easy', mode: 'ai', totalRounds: 1 };
+    let peer = null;
+    let peerConnections = {}; // لتخزين كافة اتصالات الغرفة (للمضيف)
+    let activeOpponentConn = null; // الاتصال الخاص بالمنافس المباشر
+    let hostConn = null; // الاتصال بالـ Host للمنضمين والمتفرج
+    let isRoomHost = false; // يحدد صاحب الغرفة لمنع تعارض بدء الجولات
+    let pendingSpectatorRequests = {};
+    let pendingSpectatorPeerId = null;
+    let spectatorRequestQueue = [];
+    let pendingNextRoundNumber = 0;
+    
+    let localStream = null;
+    let isVoiceActive = false;
+    let currentRoomId = null;
+    let isSpectator = false;
+    let spectatorScoreA = 0, spectatorScoreB = 0;
+    let spectatorRound = 1;
+    let spectatorPlayers = [];
+
+
+    let myName = "أنت";
+    let opponentName = "الخصم";
+    let normalPlayerToken = sessionStorage.getItem("mind_normal_player_token") || ("np-" + Math.random().toString(36).slice(2) + Date.now());
+    sessionStorage.setItem("mind_normal_player_token", normalPlayerToken);
+    let normalRejoinPending = false;
+
+    let connectedPlayers = []; // قائمة ببيانات المتقدمين للغرفة [ { id, name, secret, conn } ]
+    let selectedPlayerIndex = -1;
+
+    let targetSecretCode = [];
+    let myGivenSecret = "";
+    let currentGuess = [];
+    let excludedNumbers = new Set();
+    let isMyTurn = false;
+    let timerInterval = null;
+
+    // طبقة ثبات الاتصال: نبضات دورية + إعادة إرسال للرسائل المهمة + إعادة اتصال تلقائية.
+    let connectionWatchdogTimer = null;
+    let reconnectTimer = null;
+    let reliableSeq = 0;
+    const reliablePending = new Map();
+    const receivedReliableIds = new Set();
+    let lastConnectionActivity = Date.now();
+    const RELIABLE_TYPES = new Set(['MATCH_START','GUESS','PLAYER_NEXT_READY','START_NEXT_ROUND','STATE_SYNC']);
+
+    let currentRound = 1;
+    let myWins = 0;
+    let opponentWins = 0;
+
+    let myReadyForNextRound = false;
+    let opponentReadyForNextRound = false;
+    let opponentNextSecret = "";
+    let nextRoundToken = 0; // معرف الجولة لمنع رسائل الجولات القديمة من تشغيل جولة جديدة
+    let nextRoundStartSentRound = 0;
+
+// نظام ثابت لسلسلة الجولات والأدوار.
+// phase: GAME | ROUND_SETUP | ROUND_STARTING | FINAL
+let matchPhase = 'GAME';
+let roundEpoch = 0;
+let turnSeq = 0;
+let lastAppliedTurnSeq = 0;
+let roundStartAcked = false;
+let roundStartRetryTimer = null;
+let roundReadyRetryTimer = null;
+const ROUND_RETRY_MS = 1200;
+const ROUND_RETRY_LIMIT = 45; // 54 ثانية لكل مرحلة، ثم يعتمد النظام على إعادة المزامنة
+let roundReadyAttempts = 0;
+let roundStartAttempts = 0;
+
+
+    /* ========================================================
+       محرك الصوت (Web Audio API)
+    ======================================================== */
+    let audioCtx = null;
+
+    function initAudioContext() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    function playClickSound() {
+        initAudioContext();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.04);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.04);
+    }
+
+    function playWinSound() {
+        initAudioContext();
+        if (!audioCtx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + idx * 0.12 + 0.3);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + idx * 0.12);
+            osc.stop(audioCtx.currentTime + idx * 0.12 + 0.3);
+        });
+    }
+
+    function playLoseSound() {
+        initAudioContext();
+        if (!audioCtx) return;
+        const notes = [400, 350, 300, 220];
+        notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.2);
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime + idx * 0.2);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + idx * 0.2 + 0.3);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + idx * 0.2);
+            osc.stop(audioCtx.currentTime + idx * 0.2 + 0.3);
+        });
+    }
+
+    function playTurnSound() {
+        initAudioContext();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.15);
+    }
+
+    function playOpponentGuessSound() {
+        initAudioContext();
+        if (!audioCtx) return;
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc1.type = 'sine';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+        osc2.frequency.setValueAtTime(880, audioCtx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc1.start();
+        osc2.start(audioCtx.currentTime + 0.08);
+        osc1.stop(audioCtx.currentTime + 0.25);
+        osc2.stop(audioCtx.currentTime + 0.25);
+    }
+
+    /* ========================================================
+       مشاركة ونسخ كود الغرفة
+    ======================================================== */
+    function copyRoomCode() {
+        playClickSound();
+        if (!currentRoomId) return;
+        navigator.clipboard.writeText(currentRoomId).then(() => {
+            showToast("تم نسخ كود الغرفة بنجاح! 📋");
+        }).catch(err => {
+            showToast("تعذر النسخ التلقائي!");
+        });
+    }
+
+    function shareRoomCode() {
+        playClickSound();
+        if (!currentRoomId) return;
+        const shareData = {
+            title: 'لعبة MIND CODE',
+            text: `تعال العب معايا أو اتفرج في لعبة MIND CODE! كود الغرفة: ${currentRoomId}`
+        };
+        if (navigator.share) {
+            navigator.share(shareData).catch(e => console.log(e));
+        } else {
+            copyRoomCode();
+        }
+    }
+
+    /* ========================================================
+       التحكم في الشاشات
+    ======================================================== */
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function selectOpt(element, key, value) {
+        playClickSound();
+        element.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+        element.classList.add('selected');
+        config[key] = value;
+    }
+
+    function showToast(text) {
+        const toast = document.getElementById('toast');
+        toast.innerText = text;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 5000);
+    }
+
+    function clearSessionData() {
+        localStorage.removeItem('MINDCODE_SESSION');
+    }
+
+    window.addEventListener('load', () => {
+        setupLongPressKeypad();
+    });
+
+    function isValidCode(codeStr) {
+        if (!codeStr || codeStr.length != config.length) return false;
+        if (!config.allowZero && codeStr.includes('0')) return false;
+        if (!config.allowRepeat) {
+            let uniqueSet = new Set(codeStr.split(''));
+            if (uniqueSet.size !== codeStr.length) return false;
+        }
+        return true;
+    }
+
+    function resetSeriesScores() {
+        currentRound = 1;
+        myWins = 0;
+        opponentWins = 0;
+        myReadyForNextRound = false;
+        opponentReadyForNextRound = false;
+        opponentNextSecret = "";
+        nextRoundToken = 0;
+        nextRoundStartSentRound = 0;
+        matchPhase = 'GAME';
+        roundEpoch = 0;
+        turnSeq = 0;
+        lastAppliedTurnSeq = 0;
+        roundStartAcked = false;
+        clearTimeout(roundReadyRetryTimer);
+        clearTimeout(roundStartRetryTimer);
+        excludedNumbers.clear();
+        connectedPlayers = [];
+        selectedPlayerIndex = -1;
+        isSpectator = false;
+        clearSessionData();
+    }
+
+    function startDailyChallenge() {
+        resetSeriesScores();
+        myName = "اللاعب";
+        opponentName = "النظام";
+        config.mode = 'daily';
+        config.length = 4;
+        config.allowZero = true;
+        config.allowRepeat = false;
+        config.totalRounds = 1;
+        
+        const todayStr = new Date().toISOString().slice(0,10).replace(/-/g, "");
+        let seed = parseInt(todayStr);
+        let digits = ['0','1','2','3','4','5','6','7','8','9'];
+        targetSecretCode = [];
+        for(let i=0; i<4; i++) {
+            let idx = seed % digits.length;
+            targetSecretCode.push(digits[idx]);
+            digits.splice(idx, 1);
+            seed = Math.floor(seed / 3);
+        }
+        
+        myGivenSecret = "تدريب اليوم";
+        startCommonGame(true);
+    }
+
+    function startAIGame() {
+        resetSeriesScores();
+        myName = document.getElementById('ai-player-name').value.trim() || "أنت";
+        opponentName = "الكمبيوتر";
+        config.mode = 'ai';
+        config.allowZero = document.getElementById('ai-allow-zero').checked;
+        config.allowRepeat = document.getElementById('ai-allow-repeat').checked;
+        initRoundSecrets();
+        startCommonGame(true);
+    }
+
+    function initRoundSecrets() {
+        targetSecretCode = generateRandomCode(config.length);
+        myGivenSecret = generateRandomCode(config.length).join('');
+    }
+
+    /* ========================================================
+       طبقة اتصال مستقرة للأونلاين
+       ======================================================== */
+    function showConnectionStatus(text, duration = 2200) {
+        const el = document.getElementById('connection-status');
+        if (!el) return;
+        el.textContent = text;
+        el.classList.add('show');
+        clearTimeout(window.connectionStatusTimer);
+        window.connectionStatusTimer = setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    function activeConnection() {
+        return activeOpponentConn || hostConn || null;
+    }
+
+    function rawSend(conn, payload) {
+        if (!conn || !conn.open) return false;
+        try { conn.send(payload); lastConnectionActivity = Date.now(); return true; }
+        catch (e) { return false; }
+    }
+
+    function sendReliable(conn, payload, options = {}) {
+        if (!conn) return false;
+        const type = payload && payload.type;
+        if (!RELIABLE_TYPES.has(type)) return rawSend(conn, payload);
+
+        const id = payload._rid || `${currentRoomId || 'room'}-${Date.now()}-${++reliableSeq}`;
+        const packet = { ...payload, _rid: id };
+        const peerId = conn.peer;
+        const pending = reliablePending.get(id) || { packet, peerId, attempts: 0, timer: null, created: Date.now() };
+        pending.packet = packet;
+        pending.peerId = peerId;
+        reliablePending.set(id, pending);
+
+        const attempt = () => {
+            const current = (activeOpponentConn && activeOpponentConn.peer === peerId) ? activeOpponentConn
+                : (hostConn && hostConn.peer === peerId) ? hostConn : conn;
+
+            if (!current || !current.open) {
+                pending.timer = setTimeout(attempt, ROUND_RETRY_MS);
+                return;
+            }
+
+            pending.attempts++;
+            rawSend(current, packet);
+
+            // الرسائل المهمة تستمر في المحاولة حتى 54 ثانية بدل 8 محاولات فقط.
+            // هذا يمنع تعليق الانتقال بسبب تأخر/انقطاع لحظي.
+            if (pending.attempts < ROUND_RETRY_LIMIT) {
+                pending.timer = setTimeout(attempt, ROUND_RETRY_MS);
+            } else {
+                reliablePending.delete(id);
+            }
+        };
+
+        if (!pending.timer) attempt();
+        return true;
+    }
+
+    function sendGameMessage(conn, payload) {
+        if (!conn) return false;
+        return RELIABLE_TYPES.has(payload?.type) ? sendReliable(conn, payload) : rawSend(conn, payload);
+    }
+
+    function handleNetworkPacket(data, conn, handler) {
+        if (!data || typeof data !== 'object') return;
+        lastConnectionActivity = Date.now();
+        if (data.type === 'PING') { rawSend(conn, { type:'PONG', t:data.t }); return; }
+        if (data.type === 'PONG') return;
+        if (data.type === 'ACK' && data._rid) {
+            const p = reliablePending.get(data._rid);
+            if (p) {
+                clearTimeout(p.timer);
+                reliablePending.delete(data._rid);
+            }
+            return;
+        }
+        if (data._rid) {
+            rawSend(conn, { type:'ACK', _rid:data._rid });
+            if (receivedReliableIds.has(data._rid)) return;
+            receivedReliableIds.add(data._rid);
+            if (receivedReliableIds.size > 600) {
+                const first = receivedReliableIds.values().next().value;
+                receivedReliableIds.delete(first);
+            }
+        }
+        handler(data);
+    }
+
+    function installConnectionHealth(conn, role) {
+        if (!conn) return;
+        conn.on('open', () => {
+            lastConnectionActivity = Date.now();
+            showConnectionStatus('الاتصال مستقر');
+            if (window.v28NormalConnectionRestored) window.v28NormalConnectionRestored();
+            if (role === 'joiner') {
+                sendGameMessage(conn, { type:'RECONNECT', name:myName, secret:myGivenSecret, token:normalPlayerToken });
+            }
+        });
+        conn.on('close', () => {
+            if (config.mode === 'online' && !isSpectator) {
+                if (window.v28NormalConnectionDown) window.v28NormalConnectionDown();
+                showConnectionStatus('إعادة الاتصال...', 5000);
+                scheduleReconnect();
+            }
+        });
+        conn.on('error', () => {
+            if (config.mode === 'online' && !isSpectator) {
+                if (window.v28NormalConnectionDown) window.v28NormalConnectionDown();
+                showConnectionStatus('مشكلة اتصال — جاري الإصلاح...', 5000);
+                scheduleReconnect();
+            }
+        });
+    }
+
+    function scheduleReconnect() {
+        if (reconnectTimer || !peer || !currentRoomId || isSpectator) return;
+        reconnectTimer = setTimeout(() => {
+            reconnectTimer = null;
+            reconnectToOpponent();
+        }, 700);
+    }
+
+    function reconnectToOpponent() {
+        if (!peer || peer.destroyed || config.mode !== 'online' || isSpectator) return;
+        const target = isRoomHost ? (activeOpponentConn && activeOpponentConn.peer) : currentRoomId;
+        if (!target) return;
+        try {
+            const conn = peer.connect(target, { reliable: true });
+            if (isRoomHost) {
+                activeOpponentConn = conn;
+                peerConnections[target] = conn;
+                setupHostIncomingConnection(conn, true);
+            } else {
+                hostConn = conn;
+                setupJoinerConnection(conn, true);
+            }
+        } catch (e) {
+            scheduleReconnect();
+        }
+    }
+
+    function startConnectionWatchdog() {
+        clearInterval(connectionWatchdogTimer);
+        connectionWatchdogTimer = setInterval(() => {
+            if (config.mode !== 'online' || isSpectator) return;
+            const c = activeConnection();
+            if (c && c.open) {
+                rawSend(c, { type:'PING', t:Date.now() });
+                if (Date.now() - lastConnectionActivity > 12000) {
+                    try { c.close(); } catch(e) {}
+                    scheduleReconnect();
+                }
+            } else {
+                scheduleReconnect();
+            }
+        }, 4000);
+    }
+
+    function stopConnectionWatchdog() {
+        clearInterval(connectionWatchdogTimer);
+        connectionWatchdogTimer = null;
+    }
+
+    function buildStateSync() {
+        return {
+            type:'STATE_SYNC',
+            round: currentRound,
+            scoreA: myWins,
+            scoreB: opponentWins,
+            mySecret: String(myGivenSecret || ''),
+            opponentName: myName,
+            isMyTurn: !!isMyTurn,
+            pendingRound: pendingNextRoundNumber || 0,
+            myReadyForNextRound: !!myReadyForNextRound,
+            opponentReadyForNextRound: !!opponentReadyForNextRound,
+            opponentNextSecret: String(opponentNextSecret || ''),
+            history: (connectedPlayers.find(p=>p && p.token && p.token===normalPlayerToken)?.history || connectedPlayers.find(p=>p && p.conn===activeOpponentConn)?.history || []),
+            phase: matchPhase,
+            turnSeq: turnSeq,
+            epoch: roundEpoch
+        };
+    }
+
+    function applyStateSync(data) {
+        if (!data || config.mode !== 'online') return;
+        opponentName = String(data.opponentName || opponentName);
+        myWins = Number(data.scoreB ?? myWins);
+        opponentWins = Number(data.scoreA ?? opponentWins);
+        if (Number(data.round) > 0) currentRound = Number(data.round);
+        if (Number(data.pendingRound) > 0) pendingNextRoundNumber = Number(data.pendingRound);
+        if (data.mySecret && isValidCode(String(data.mySecret))) targetSecretCode = String(data.mySecret).split('');
+        if (data.phase) matchPhase = String(data.phase);
+        if (Number(data.turnSeq) > lastAppliedTurnSeq) lastAppliedTurnSeq = Number(data.turnSeq);
+        if (pendingNextRoundNumber) {
+            opponentReadyForNextRound = !!data.myReadyForNextRound;
+            if (data.opponentNextSecret && isValidCode(String(data.opponentNextSecret))) opponentNextSecret = String(data.opponentNextSecret);
+            if (document.getElementById('waiting-round-menu')?.classList.contains('active') || document.getElementById('new-round-menu')?.classList.contains('active')) {
+                showScreen('waiting-round-menu');
+                updateNextRoundReadyUI();
+            }
+        }
+        if (Array.isArray(data.history) && data.history.length) {
+            sessionStorage.setItem('mind_normal_history', JSON.stringify(data.history));
+            normalRejoinPending = true;
+        }
+        if (data.phase === 'game') {
+            isMyTurn = !!data.isMyTurn;
+            startCommonGame(isMyTurn);
+        } else {
+            updateScoresUI();
+        }
+        showConnectionStatus('تمت مزامنة المباراة');
+    }
+
+    // يبدأ مرة واحدة عند دخول مباراة أونلاين.
+    startConnectionWatchdog();
+
+    /* ========================================================
+       إنشاء الغرفة والمقاعد 3
+    ======================================================== */
+    function createRoom() {
+        resetSeriesScores();
+        isRoomHost = true;
+        myName = document.getElementById('host-name-input').value.trim() || "المنشئ";
+        normalPlayerToken = sessionStorage.getItem("mind_normal_player_token") || ("np-" + Math.random().toString(36).slice(2) + Date.now());
+        sessionStorage.setItem("mind_normal_player_token", normalPlayerToken);
+        config.mode = 'online';
+        config.allowZero = document.getElementById('allow-zero').checked;
+        config.allowRepeat = document.getElementById('allow-repeat').checked;
+
+        let inputSecret = document.getElementById('custom-secret').value.trim();
+        if (!inputSecret) {
+            inputSecret = generateRandomCode(config.length).join('');
+            document.getElementById('custom-secret').value = inputSecret;
+            showToast(`تم تعبئة رقمك السري تلقائياً: ${inputSecret}`);
+        }
+        myGivenSecret = inputSecret;
+
+        currentRoomId = Math.floor(100000 + Math.random() * 900000).toString();
+        peer = createGamePeer(currentRoomId, { debug: 0 });
+
+        peer.on('open', id => {
+            document.getElementById('room-code-display').innerText = id;
+            updateSeatsUI();
+            showScreen('lobby-menu');
+        });
+
+        // استقبال الاتصالات المختلفة
+        peer.on('connection', conn => {
+            setupHostIncomingConnection(conn);
+        });
+        peer.on('disconnected', () => { if (config.mode === 'online') { showConnectionStatus('إعادة الاتصال بالخادم...'); try { peer.reconnect(); } catch(e) {} } });
+        peer.on('error', () => { if (config.mode === 'online') scheduleReconnect(); });
+
+        setupCallListener();
+    }
+
+    function setupHostIncomingConnection(conn, isReconnect = false) {
+        installConnectionHealth(conn, 'host');
+        // Keep the player slot alive for exactly 30 seconds after a real disconnect.
+        // The token remains valid only during this grace window for rejoining as a player.
+        conn.on('close', () => {
+            try {
+                const p = connectedPlayers.find(x => x && x.conn === conn);
+                if (p && config.mode === 'online' && !isSpectator) {
+                    p.disconnectedAt = Date.now();
+                    p.reconnectUntil = Date.now() + 30000;
+                    p.offline = true;
+                    showConnectionStatus(`تم انقطاع الاتصال عن ${p.name || 'الخصم'}`, 5000);
+                }
+            } catch(e) {}
+        });
+        conn.on('data', data => {
+            handleNetworkPacket(data, conn, data => {
+            if (data.type === 'JOIN_LOBBY_REQUEST') {
+                const reconnectPlayer = connectedPlayers.find(p => p && p.token && data.token && p.token === String(data.token));
+                if (reconnectPlayer && config.mode === 'online' && activeOpponentConn &&
+                    Number(reconnectPlayer.reconnectUntil || 0) > Date.now()) {
+                    reconnectPlayer.conn = conn;
+                    reconnectPlayer.id = conn.peer;
+                    reconnectPlayer.name = String(data.name || reconnectPlayer.name || opponentName);
+                    reconnectPlayer.secret = String(data.secret || reconnectPlayer.secret || '');
+                    reconnectPlayer.offline = false;
+                    activeOpponentConn = conn;
+                    peerConnections[conn.peer] = conn;
+                    sendGameMessage(conn, { type:'REJOIN_OFFER', name:reconnectPlayer.name, round:currentRound, graceUntil:reconnectPlayer.reconnectUntil });
+                    return;
+                }
+                // اللاعب الجديد أثناء المباراة لا يدخل كلاعب؛ يظل نظام المتفرج كما هو.
+                if (activeOpponentConn && conn.peer !== activeOpponentConn.peer && config.mode === 'online') {
+                    pendingSpectatorRequests[conn.peer] = { conn, name: String(data.name || 'متفرج') };
+                    spectatorRequestQueue.push(conn.peer);
+                    showNextSpectatorRequest();
+                    return;
+                }
+                if (connectedPlayers.length < 3) {
+                    const playerData = {
+                        id: conn.peer,
+                        name: data.name,
+                        secret: data.secret,
+                        token: String(data.token || ''),
+                        history: [],
+                        conn: conn
+                    };
+                    connectedPlayers.push(playerData);
+                    peerConnections[conn.peer] = conn;
+                    sendGameMessage(conn, { type: 'LOBBY_ACCEPTED', config: config });
+                    updateSeatsUI();
+                    showToast(`انضم اللاعب: ${data.name} للقائمة`);
+                } else {
+                    // تحويل المتقدمين الزائدين إلى متفرجين مباشرة
+                    peerConnections[conn.peer] = conn;
+                    sendGameMessage(conn, { type: 'BECOME_SPECTATOR', config: config });
+                    setTimeout(() => sendSpectatorState(conn), 0);
+                }
+            } else if (data.type === 'GUESS') {
+                const incomingGuess = String(data.guess || '');
+                let cp = 0, cn = 0;
+                if (incomingGuess !== 'PASSED') {
+                    const fb = calculateGuessFeedback(incomingGuess, Array.isArray(targetSecretCode) ? targetSecretCode.join('') : targetSecretCode);
+                    cp = fb.correctPos; cn = fb.correctNum;
+                }
+                const rp = connectedPlayers.find(p=>p&&p.conn===conn);
+                if (rp && incomingGuess !== 'PASSED') {
+                    rp.history = rp.history || [];
+                    rp.history.unshift({guess:incomingGuess,correctPos:cp,correctNum:cn,round:currentRound});
+                    if (rp.history.length>200) rp.history.length=200;
+                }
+                processOpponentGuess(incomingGuess, data);
+                broadcastSpectatorGuess(opponentName, incomingGuess, cp, cn, currentRound, myWins, opponentWins);
+            } else if (data.type === 'PLAYER_NEXT_READY') {
+                if (activeOpponentConn && conn.peer === activeOpponentConn.peer) {
+                    const incomingRound = Number(data.round || 0);
+                    if (incomingRound !== pendingNextRoundNumber) return;
+                    const secret = String(data.secret || '');
+                    if (!isValidCode(secret)) return;
+                    // PLAYER_NEXT_READY لا يصل إلا بعد ضغط اللاعب على زر بدء الجولة.
+                    opponentNextSecret = secret;
+                    opponentReadyForNextRound = true;
+                    sendGameMessage(conn, { type: 'ROUND_SECRET_ACK', round: pendingNextRoundNumber });
+                    clearTimeout(roundReadyRetryTimer);
+                    updateNextRoundReadyUI();
+                }
+            } else if (data.type === 'START_NEXT_ROUND_ACK') {
+                if (isRoomHost && Number(data.round) === Number(currentRound)) {
+                    roundStartAcked = true;
+                    clearTimeout(roundStartRetryTimer);
+                    nextRoundStartSentRound = Number(data.round);
+                }
+            } else if (data.type === 'NEW_ROUND_SECRET' || data.type === 'ROUND_READY') {
+                // رسائل قديمة من نسخ سابقة: نتجاهلها تمامًا حتى لا تعيد حالة الجولة القديمة.
+            } else if (data.type === 'CHAT_MSG') {
+                receiveChatMessage(data.text, data.senderName);
+                broadcastToSpectators({ type: 'CHAT_MSG', text: data.text, senderName: data.senderName });
+            } else if (data.type === 'REJOIN_ACCEPT') {
+                const rp = connectedPlayers.find(p => p && p.token && data.token && p.token === String(data.token));
+                if (rp && activeOpponentConn === conn) {
+                    rp.conn = conn; rp.id = conn.peer; rp.offline = false; rp.reconnectUntil = 0;
+                    sendGameMessage(conn, { type:'REJOIN_ACCEPTED', round:currentRound, history:rp.history||[] });
+                    sendGameMessage(conn, buildStateSync());
+                    showToast(`تمت عودة ${rp.name} للمباراة`);
+                }
+            } else if (data.type === 'RECONNECT') {
+                const rp = connectedPlayers.find(p => p && p.token && data.token && p.token === String(data.token));
+                if (rp && Number(rp.reconnectUntil || 0) > Date.now()) {
+                    rp.conn = conn; rp.id = conn.peer; rp.offline = false;
+                    activeOpponentConn = conn;
+                    peerConnections[conn.peer] = conn;
+                    sendGameMessage(conn, { type:'REJOIN_OFFER', name:rp.name, round:currentRound, graceUntil:rp.reconnectUntil });
+                } else if (activeOpponentConn && conn.peer === activeOpponentConn.peer) {
+                    activeOpponentConn = conn;
+                    peerConnections[conn.peer] = conn;
+                    sendGameMessage(conn, buildStateSync());
+                } else if (config.mode === 'online' && !isSpectator) {
+                    // Same room/name after the 30-sec grace is a spectator, by design.
+                    peerConnections[conn.peer] = conn;
+                    sendGameMessage(conn, { type:'BECOME_SPECTATOR', config });
+                    setTimeout(() => sendSpectatorState(conn), 30);
+                }
+            } else if (data.type === 'STATE_SYNC') {
+                // المضيف لا يحتاج مزامنة من الخصم.
+            }
+            });
+        });
+    }
+
+    function showNextSpectatorRequest() {
+        if (pendingSpectatorPeerId || !spectatorRequestQueue.length) return;
+        const peerId = spectatorRequestQueue.shift();
+        const req = pendingSpectatorRequests[peerId];
+        if (!req) return showNextSpectatorRequest();
+        pendingSpectatorPeerId = peerId;
+        const overlay = document.getElementById('spectator-request-overlay');
+        const text = document.getElementById('spectator-request-text');
+        text.textContent = `${req.name} يريد مشاهدة المباراة من اللحظة الحالية. هل تسمح له بالدخول؟`;
+        overlay.classList.add('show');
+    }
+
+    function acceptSpectatorRequest() {
+        const peerId = pendingSpectatorPeerId;
+        const req = pendingSpectatorRequests[peerId];
+        document.getElementById('spectator-request-overlay').classList.remove('show');
+        pendingSpectatorPeerId = null;
+        if (req && req.conn && req.conn.open) {
+            peerConnections[peerId] = req.conn;
+            req.conn.send({ type: 'BECOME_SPECTATOR', config });
+            setTimeout(() => sendSpectatorState(req.conn), 30);
+        }
+        delete pendingSpectatorRequests[peerId];
+        setTimeout(showNextSpectatorRequest, 60);
+    }
+
+    function rejectSpectatorRequest() {
+        const peerId = pendingSpectatorPeerId;
+        const req = pendingSpectatorRequests[peerId];
+        document.getElementById('spectator-request-overlay').classList.remove('show');
+        pendingSpectatorPeerId = null;
+        if (req && req.conn) {
+            try { req.conn.send({ type: 'SPECTATOR_REJECTED' }); } catch(e) {}
+            try { req.conn.close(); } catch(e) {}
+        }
+        delete pendingSpectatorRequests[peerId];
+        setTimeout(showNextSpectatorRequest, 60);
+    }
+
+    function updateSeatsUI() {
+        const container = document.getElementById('seats-container');
+        container.innerHTML = '';
+        for (let i = 0; i < 3; i++) {
+            if (connectedPlayers[i]) {
+                const isSel = (selectedPlayerIndex === i);
+                container.innerHTML += `
+                    <div class="seat-card filled ${isSel ? 'selected-opponent' : ''}" onclick="selectOpponentSeat(${i})">
+                        <span>مقعد ${i+1}: <strong>${connectedPlayers[i].name}</strong></span>
+                        <button class="btn btn-outline" style="padding:4px 8px; font-size:11px;">${isSel ? 'محدد ⚔️' : 'اختيار 🎯'}</button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML += `
+                    <div class="seat-card">
+                        <span>مقعد ${i+1}:</span>
+                        <strong style="color: #666;">في الانتظار...</strong>
+                    </div>
+                `;
+            }
+        }
+
+        const startBtn = document.getElementById('start-online-btn');
+        if (selectedPlayerIndex >= 0) {
+            startBtn.classList.remove('btn-disabled');
+        } else {
+            startBtn.classList.add('btn-disabled');
+        }
+    }
+
+    function selectOpponentSeat(index) {
+        playClickSound();
+        selectedPlayerIndex = index;
+        updateSeatsUI();
+    }
+
+    function startSelectedMatch() {
+        if (selectedPlayerIndex < 0 || !connectedPlayers[selectedPlayerIndex]) return;
+        
+        const chosen = connectedPlayers[selectedPlayerIndex];
+        activeOpponentConn = chosen.conn;
+        opponentName = chosen.name;
+        targetSecretCode = chosen.secret.split('');
+
+        // إبلاغ المنافس بالبدء، وإبلاغ الآخرين بالتحول لمتفرجين
+        connectedPlayers.forEach((p, idx) => {
+            if (idx === selectedPlayerIndex) {
+                sendGameMessage(p.conn, { type: 'MATCH_START', secret: myGivenSecret, opponentName: myName, startTurn: false });
+            } else {
+                sendGameMessage(p.conn, { type: 'BECOME_SPECTATOR', config: config });
+            }
+        });
+
+        startCommonGame(true);
+    }
+
+    /* ========================================================
+       انضمام الخصم / المتفرج
+    ======================================================== */
+    function joinRoom() {
+        resetSeriesScores();
+        isRoomHost = false;
+        myName = document.getElementById('join-name-input').value.trim() || "لاعب انضمام";
+        normalPlayerToken = sessionStorage.getItem("mind_normal_player_token") || ("np-" + Math.random().toString(36).slice(2) + Date.now());
+        sessionStorage.setItem("mind_normal_player_token", normalPlayerToken);
+        config.mode = 'online';
+        const code = document.getElementById('join-code-input').value.trim();
+        let inputSecret = document.getElementById('join-custom-secret').value.trim();
+
+        if (!code) return alert("أدخل كود الغرفة أولاً!");
+
+        if (!inputSecret) {
+            inputSecret = generateRandomCode(config.length).join('');
+            document.getElementById('join-custom-secret').value = inputSecret;
+            showToast(`تم تعبئة رقمك السري تلقائياً: ${inputSecret}`);
+        }
+
+        myGivenSecret = inputSecret;
+        currentRoomId = code;
+
+        peer = createGamePeer();
+        peer.on('open', () => {
+            hostConn = peer.connect(code, { reliable: true });
+            setupJoinerConnection();
+        });
+        peer.on('disconnected', () => { if (config.mode === 'online') { showConnectionStatus('إعادة الاتصال بالخادم...'); try { peer.reconnect(); } catch(e) {} } });
+        peer.on('error', () => { if (config.mode === 'online') scheduleReconnect(); });
+
+        setupCallListener();
+    }
+
+    function setupJoinerConnection(isReconnect = false) {
+        installConnectionHealth(hostConn, 'joiner');
+        hostConn.on('open', () => {
+            if (isReconnect) {
+                sendGameMessage(hostConn, { type:'RECONNECT', name:myName, secret:myGivenSecret, token:normalPlayerToken });
+                // لو كنا في شاشة تجهيز جولة، أعد إرسال تأكيد الرقم تلقائيًا بعد عودة الاتصال.
+                if (pendingNextRoundNumber > 0 && myReadyForNextRound && isValidCode(myGivenSecret)) {
+                    sendGameMessage(hostConn, {
+                        type:'PLAYER_NEXT_READY',
+                        secret:myGivenSecret,
+                        round:pendingNextRoundNumber,
+                        token:nextRoundToken
+                    });
+                }
+            } else {
+                sendGameMessage(hostConn, { type: 'JOIN_LOBBY_REQUEST', name: myName, secret: myGivenSecret, token: normalPlayerToken });
+            }
+        });
+
+        hostConn.on('data', data => {
+            handleNetworkPacket(data, hostConn, data => {
+            if (data.type === 'LOBBY_ACCEPTED') {
+                config = data.config;
+                showToast("أنت الآن في قائمة الانتظار، في انتظار بدء المنشئ للمباراة...");
+            } else if (data.type === 'SPECTATOR_REJECTED') {
+                showToast('تم رفض طلب المشاهدة من منشئ الغرفة.');
+                try { hostConn.close(); } catch(e) {}
+            } else if (data.type === 'BECOME_SPECTATOR') {
+                isSpectator = true;
+                config = data.config;
+                showScreen('spectator-view');
+                resetSpectatorRound(currentRound || 1, myName, opponentName, myWins, opponentWins);
+                document.getElementById('top-comm-icons').style.display = 'flex';
+                // اطلب/اعرض حالة المباراة الحالية حتى لو دخل المتفرج في منتصف الجولة.
+                showToast("انضممت كـ متفرج ومشاهد للمباراة 📺");
+            } else if (data.type === 'REJOIN_OFFER') {
+                normalRejoinPending = true;
+                const ok = window.confirm(`المباراة ما زالت شغالة. هل تريد استكمال اللعب؟\nالجولة الحالية: ${data.round || currentRound}`);
+                if (ok) {
+                    sendGameMessage(hostConn, { type:'REJOIN_ACCEPT', token:normalPlayerToken, name:myName });
+                } else {
+                    normalRejoinPending = false;
+                    showToast('تم إلغاء استكمال المباراة. يمكنك الدخول لاحقًا بنفس الكود.');
+                }
+            } else if (data.type === 'REJOIN_ACCEPTED') {
+                normalRejoinPending = true;
+                if (Array.isArray(data.history)) sessionStorage.setItem('mind_normal_history', JSON.stringify(data.history));
+                showToast('تم استكمال المباراة كلاعب وليس كمتفرج');
+            } else if (data.type === 'MATCH_START') {
+                targetSecretCode = data.secret.split('');
+                opponentName = data.opponentName;
+                startCommonGame(data.startTurn);
+            } else if (data.type === 'NEW_ROUND_SECRET') {
+                // استلام رقم المضيف فقط؛ لا نبدأ حتى يضغط الطرفان زر البدء.
+                const secret = String(data.secret || '');
+                if (isValidCode(secret)) {
+                    opponentNextSecret = secret;
+                    // استلام رقم المنافس لا يعني أنه ضغط بدء؛ الجاهزية تُرسل برسالة ROUND_READY فقط.
+                    sendGameMessage(hostConn, { type: 'ROUND_SECRET_ACK', round: currentRound });
+                    // مهم: لا ننتقل لشاشة الانتظار هنا. اللاعب الآخر قد يكون لم يكتب رقمه بعد.
+                }
+            } else if (data.type === 'START_NEXT_ROUND') {
+                // لا نقبل أمر بدء من جولة قديمة أو مستقبلية.
+                const incomingRound = Number(data.round || 0);
+                const secret = String(data.secret || '');
+                const expectedRound = pendingNextRoundNumber || (currentRound + 1);
+                if (incomingRound !== expectedRound || !isValidCode(secret)) return;
+
+                // ACK واضح للمضيف حتى يعرف أن أمر بدء الجولة وصل.
+                sendGameMessage(hostConn, {
+                    type: 'START_NEXT_ROUND_ACK',
+                    round: incomingRound,
+                    token: data.token || nextRoundToken,
+                    epoch: data.epoch || roundEpoch
+                });
+
+                roundStartAcked = true;
+                clearTimeout(roundStartRetryTimer);
+                currentRound = incomingRound;
+                pendingNextRoundNumber = 0;
+                targetSecretCode = secret.split('');
+                myReadyForNextRound = false;
+                opponentReadyForNextRound = false;
+                opponentNextSecret = '';
+                nextRoundStarting = false;
+                matchPhase = 'GAME';
+                document.getElementById('new-round-secret-input').value = '';
+                startCommonGame(!!data.startTurn);
+            } else if (data.type === 'ROUND_SECRET_ACK') {
+                // تأكيد وصول الرقم فقط. لا نغيّر الشاشة ولا نبدأ الجولة بسبب ACK.
+            } else if (data.type === 'PLAYER_NEXT_READY') {
+                const incomingRound = Number(data.round || 0);
+                const secret = String(data.secret || '');
+                if (incomingRound !== pendingNextRoundNumber || !isValidCode(secret)) return;
+                opponentNextSecret = secret;
+                opponentReadyForNextRound = true;
+                updateNextRoundReadyUI();
+                // لا تبدأ تلقائيًا. المضيف هو الوحيد الذي يضغط زر البداية.
+            } else if (data.type === 'ROUND_READY') {
+                // توافق مع رسائل الإصدارات القديمة. لا نبدأ تلقائيًا.
+                opponentReadyForNextRound = true;
+                updateNextRoundReadyUI();
+            } else if (data.type === 'GUESS') {
+                processOpponentGuess(data.guess, data);
+            } else if (data.type === 'SPECTATOR_STATE') {
+                resetSpectatorRound(data.round, data.playerA, data.playerB, data.scoreA, data.scoreB);
+                (data.history || []).forEach(item => addSpectatorFeed(item.playerName, item.guess, item.correctPos, item.correctNum, item.round));
+            } else if (data.type === 'SPECTATOR_GUESS') {
+                addSpectatorFeed(data.playerName, data.guess, data.correctPos, data.correctNum, data.round);
+                updateSpectatorScore(data.scoreA, data.scoreB, data.round);
+            } else if (data.type === 'SPECTATOR_ROUND_END') {
+                showSpectatorRoundEnd(data);
+            } else if (data.type === 'SPECTATOR_ROUND_START') {
+                resetSpectatorRound(data.round, data.playerA, data.playerB, data.scoreA, data.scoreB);
+            } else if (data.type === 'CHAT_MSG') {
+                receiveChatMessage(data.text, data.senderName);
+            } else if (data.type === 'STATE_SYNC') {
+                applyStateSync(data);
+            }
+            });
+        });
+    }
+
+    function broadcastToSpectators(msg) {
+        Object.keys(peerConnections).forEach(pId => {
+            if (!activeOpponentConn || pId !== activeOpponentConn.peer) {
+                try { if (peerConnections[pId] && peerConnections[pId].open) peerConnections[pId].send(msg); } catch (e) {}
+            }
+        });
+    }
+
+    function sendSpectatorState(conn) {
+        if (!conn) return;
+        try {
+            conn.send({
+                type: 'SPECTATOR_STATE',
+                round: currentRound,
+                playerA: myName,
+                playerB: opponentName,
+                scoreA: myWins,
+                scoreB: opponentWins,
+                history: spectatorLiveHistory.filter(x => Number(x.round) === Number(currentRound)).slice(-80)
+            });
+        } catch (e) {}
+    }
+
+    function broadcastSpectatorGuess(playerName, guess, correctPos, correctNum, round, scoreA, scoreB) {
+        const item = { playerName: String(playerName || 'منافس'), guess: String(guess || ''), correctPos: Number(correctPos)||0, correctNum: Number(correctNum)||0, round: Number(round)||currentRound };
+        if (item.guess === 'PASSED') return;
+        spectatorLiveHistory.push(item);
+        broadcastToSpectators({ type: 'SPECTATOR_GUESS', ...item, scoreA: Number(scoreA)||0, scoreB: Number(scoreB)||0 });
+    }
+
+    let spectatorLiveHistory = [];
+
+    function spectatorItemKey(item) {
+        return [item.round || 1, item.playerName || '', item.guess || '', item.correctPos || 0, item.correctNum || 0].join('|');
+    }
+
+    function addSpectatorFeed(pName, guessStr, correctPos = 0, correctNum = 0, round = spectatorRound, skipHistoryPush = false) {
+        if (guessStr === 'PASSED') return;
+        const item = { playerName: String(pName || 'منافس'), guess: String(guessStr || ''), correctPos: Number(correctPos)||0, correctNum: Number(correctNum)||0, round: Number(round)||spectatorRound };
+        const key = spectatorItemKey(item);
+        if (spectatorLiveHistory.some(x => spectatorItemKey(x) === key)) return;
+        if (!skipHistoryPush) spectatorLiveHistory.push(item);
+
+        const playerA = document.getElementById('spectator-player-a')?.textContent || '';
+        const isA = item.playerName === playerA;
+        const feed = document.getElementById(isA ? 'spectator-history-a' : 'spectator-history-b');
+        if (!feed) return;
+        const dotsCount = Math.max(0, config.length - (item.correctPos + item.correctNum));
+        let dots = '';
+        for (let i = 0; i < item.correctPos; i++) dots += '<div class="dot correct"></div>';
+        for (let i = 0; i < item.correctNum; i++) dots += '<div class="dot misplaced"></div>';
+        for (let i = 0; i < dotsCount; i++) dots += '<div class="dot wrong"></div>';
+        const row = document.createElement('div');
+        row.className = 'spectator-row';
+        row.dataset.key = key;
+        row.innerHTML = `<div><span class="spectator-guess-name">${escapeHtml(item.playerName)}</span><div class="feedback-dots">${dots}</div></div><strong class="spectator-guess">${escapeHtml(item.guess)}</strong>`;
+        feed.appendChild(row);
+        feed.scrollTop = feed.scrollHeight;
+        const roundEl = document.getElementById('spectator-round-label');
+        if (roundEl) roundEl.textContent = `الجولة ${item.round}`;
+    }
+
+    function updateSpectatorScore(a, b, round) {
+        spectatorScoreA = Number(a) || 0; spectatorScoreB = Number(b) || 0; spectatorRound = Number(round) || spectatorRound;
+        const score = document.getElementById('spectator-score-text');
+        const roundEl = document.getElementById('spectator-round-label');
+        if (score) score.textContent = `${spectatorScoreA} - ${spectatorScoreB}`;
+        if (roundEl) roundEl.textContent = `الجولة ${spectatorRound}`;
+    }
+
+    function resetSpectatorRound(round, playerA, playerB, aScore = spectatorScoreA, bScore = spectatorScoreB) {
+        spectatorRound = Number(round) || 1; spectatorScoreA = Number(aScore) || 0; spectatorScoreB = Number(bScore) || 0;
+        ['spectator-history-a','spectator-history-b'].forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=''; });
+        spectatorLiveHistory = [];
+        const finalPanel = document.getElementById('spectator-final-panel');
+        if (finalPanel) finalPanel.innerHTML = '';
+        if (playerA) document.getElementById('spectator-player-a').textContent = playerA;
+        if (playerB) document.getElementById('spectator-player-b').textContent = playerB;
+        updateSpectatorScore(spectatorScoreA, spectatorScoreB, spectatorRound);
+    }
+
+    function showSpectatorRoundEnd(data) {
+        updateSpectatorScore(data.scoreA, data.scoreB, data.round);
+        const finalPanel = document.getElementById('spectator-final-panel');
+        if (!finalPanel) return;
+        finalPanel.innerHTML = `
+            <div class="spectator-final">
+                <div class="winner">${data.final ? '🏆 الفائز النهائي' : 'انتهت الجولة'}</div>
+                <div>${escapeHtml(data.winner || '')}</div>
+                <div class="spectator-score">النتيجة <strong>${Number(data.scoreA)||0} - ${Number(data.scoreB)||0}</strong></div>
+                ${data.final ? `<div class="spectator-secrets"><div class="spectator-secret"><b>${escapeHtml(data.playerA || 'اللاعب الأول')}</b><span>${escapeHtml(data.secretA || '----')}</span></div><div class="spectator-secret"><b>${escapeHtml(data.playerB || 'اللاعب الثاني')}</b><span>${escapeHtml(data.secretB || '----')}</span></div></div>` : ''}
+            </div>`;
+    }
+
+    /* ========================================================
+       نقل الصوت والاتصالات
+    ======================================================== */
+    let activeVoiceCalls = [];
+
+    function attachRemoteAudio(remoteStream) {
+        const audioEl = document.getElementById('remote-audio');
+        audioEl.autoplay = true;
+        audioEl.playsInline = true;
+        audioEl.srcObject = remoteStream;
+        // تشغيل الصوت فقط بعد تفاعل المستخدم مع زر الصوت، لتوافق الهاتف والكمبيوتر.
+        audioEl.play().catch(() => {
+            showToast('اضغط زر الصوت مرة أخرى لتشغيل صوت المنافس.');
+        });
+    }
+
+    function requestMicrophone() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showToast('المتصفح لا يدعم المحادثة الصوتية.');
+            return Promise.reject(new Error('getUserMedia unsupported'));
+        }
+        return navigator.mediaDevices.getUserMedia({
+            audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true,
+                channelCount: 1
+            },
+            video: false
+        });
+    }
+
+    function setupCallListener() {
+        if (!peer) return;
+        peer.on('call', call => {
+            // لا نطلب الميكروفون تلقائياً عند وصول مكالمة. السماح يتم فقط بعد ضغط زر الصوت.
+            activeVoiceCalls.push(call);
+            try {
+                call.answer(localStream || undefined);
+            } catch (e) {
+                try { call.answer(); } catch (_) {}
+            }
+            call.on('stream', remoteStream => attachRemoteAudio(remoteStream));
+            call.on('close', () => {
+                activeVoiceCalls = activeVoiceCalls.filter(c => c !== call);
+            });
+        });
+    }
+
+    async function toggleVoiceChat() {
+        playClickSound();
+
+        if (isVoiceActive) {
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+                localStream = null;
+            }
+            activeVoiceCalls.forEach(call => { try { call.close(); } catch(e) {} });
+            activeVoiceCalls = [];
+            const audioEl = document.getElementById('remote-audio');
+            audioEl.pause();
+            audioEl.srcObject = null;
+            isVoiceActive = false;
+            updateVoiceBtnUI();
+            return;
+        }
+
+        // طلب الميكروفون لا يحدث إلا بعد ضغط المستخدم على زر الصوت.
+        try {
+            const stream = await requestMicrophone();
+            localStream = stream;
+            const targetPeer = activeOpponentConn ? activeOpponentConn.peer : currentRoomId;
+            if (!peer || !targetPeer) {
+                stream.getTracks().forEach(track => track.stop());
+                localStream = null;
+                showToast('الاتصال بالمنافس غير جاهز.');
+                return;
+            }
+
+            const call = peer.call(targetPeer, stream);
+            activeVoiceCalls.push(call);
+            call.on('stream', remoteStream => attachRemoteAudio(remoteStream));
+            call.on('close', () => {
+                activeVoiceCalls = activeVoiceCalls.filter(c => c !== call);
+            });
+            isVoiceActive = true;
+            updateVoiceBtnUI();
+            showToast('تم تشغيل الصوت.');
+        } catch (err) {
+            isVoiceActive = false;
+            updateVoiceBtnUI();
+            showToast('السماح بالميكروفون مطلوب للمحادثة الصوتية.');
+        }
+    }
+
+    function updateVoiceBtnUI() {
+        const btn = document.getElementById('voice-btn');
+        if (isVoiceActive) btn.classList.add('active');
+        else btn.classList.remove('active');
+    }
+
+    function startCommonGame(myTurn) {
+        if (config.mode === 'online') startConnectionWatchdog();
+        // كل جولة/مباراة تبدأ بتاريخ تخمينات جديد ونظيف.
+        currentGuess = [];
+        clearInterval(timerInterval);
+        nextRoundStarting = false;
+        matchPhase = 'GAME';
+        roundStartAcked = true;
+        lastAppliedTurnSeq = 0;
+        turnSeq = 0;
+        const historyEl = document.getElementById('history');
+        if (historyEl) {
+            if (normalRejoinPending) {
+                try {
+                    const saved = JSON.parse(sessionStorage.getItem('mind_normal_history') || '[]');
+                    historyEl.innerHTML = saved.map(h => {
+                        let dots='';
+                        for(let i=0;i<(Number(h.correctPos)||0);i++) dots += '<div class="dot correct"></div>';
+                        for(let i=0;i<(Number(h.correctNum)||0);i++) dots += '<div class="dot misplaced"></div>';
+                        for(let i=0;i<config.length-(Number(h.correctPos)||0)-(Number(h.correctNum)||0);i++) dots += '<div class="dot wrong"></div>';
+                        return `<div class="history-row"><span>تخمينك: <strong class="digits-guess">${escapeHtml(h.guess||'')}</strong></span><div class="feedback-dots">${dots}</div></div>`;
+                    }).join('');
+                } catch(e) { historyEl.innerHTML=''; }
+                normalRejoinPending=false;
+            } else historyEl.innerHTML = '';
+        }
+
+        showScreen('game-play');
+        isMyTurn = myTurn;
+        updateScoresUI();
+        document.getElementById('my-secret-display').innerText = myGivenSecret;
+
+        if (config.mode === 'online') {
+            document.getElementById('top-comm-icons').style.display = 'flex';
+        } else {
+            document.getElementById('top-comm-icons').style.display = 'none';
+        }
+
+        const btnZero = document.getElementById('key-0');
+        if (!config.allowZero) {
+            btnZero.classList.add('btn-disabled');
+        } else {
+            btnZero.classList.remove('btn-disabled');
+        }
+
+        const container = document.getElementById('boxes-container');
+        container.innerHTML = '';
+        for (let i = 0; i < config.length; i++) {
+            container.innerHTML += `<div class="digit-box" id="box-${i}">-</div>`;
+        }
+
+        updateTurnUI();
+    }
+
+    /* ========================================================
+       الضغط المطول لاستبعاد الأرقام
+    ======================================================== */
+    function setupLongPressKeypad() {
+        const numBtns = document.querySelectorAll('.btn-num');
+        numBtns.forEach(btn => {
+            let pressTimer;
+
+            const startPress = (e) => {
+                pressTimer = setTimeout(() => {
+                    toggleExcludeNum(btn);
+                }, 500);
+            };
+
+            const cancelPress = () => {
+                clearTimeout(pressTimer);
+            };
+
+            btn.addEventListener('mousedown', startPress);
+            btn.addEventListener('mouseup', cancelPress);
+            btn.addEventListener('mouseleave', cancelPress);
+
+            btn.addEventListener('touchstart', (e) => {
+                startPress(e);
+            }, { passive: true });
+            btn.addEventListener('touchend', cancelPress);
+            btn.addEventListener('touchcancel', cancelPress);
+
+            btn.addEventListener('click', (e) => {
+                const num = btn.getAttribute('data-num');
+                pressNum(num);
+            });
+        });
+    }
+
+    function toggleExcludeNum(btnElement) {
+        const num = btnElement.getAttribute('data-num');
+        if (excludedNumbers.has(num)) {
+            excludedNumbers.delete(num);
+            btnElement.classList.remove('excluded');
+            showToast(`تم إرجاع الرقم (${num}) للتخمين`);
+        } else {
+            excludedNumbers.add(num);
+            btnElement.classList.add('excluded');
+            showToast(`تم إخفاء/استبعاد الرقم (${num})`);
+        }
+        playClickSound();
+    }
+
+    function updateScoresUI() {
+        document.getElementById('current-round-text').innerText = `${currentRound} / ${config.totalRounds}`;
+        document.getElementById('score-text').innerText = `${myName} [${myWins}] - [${opponentWins}] ${opponentName}`;
+    }
+
+    function generateRandomCode(len) {
+        let pool = ['1','2','3','4','5','6','7','8','9'];
+        if (config.allowZero) pool.push('0');
+
+        // في حالة منع التكرار، لا نحاول توليد كود أطول من عدد الأرقام المتاحة.
+        const uniqueLimit = pool.length;
+        const targetLen = config.allowRepeat ? len : Math.min(len, uniqueLimit);
+
+        let code = [];
+        for (let i = 0; i < targetLen; i++) {
+            const idx = Math.floor(Math.random() * pool.length);
+            code.push(pool[idx]);
+            if (!config.allowRepeat) pool.splice(idx, 1);
+        }
+        return code;
+    }
+
+    function updateTurnUI() {
+        document.getElementById('turn-indicator').innerText = isMyTurn ? "دورك الآن!" : `دور (${opponentName})...`;
+        if (isMyTurn) playTurnSound();
+        if (isMyTurn && config.timer > 0) startTimer();
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        let left = config.timer;
+        timerInterval = setInterval(() => {
+            left--;
+            if (left <= 0) {
+                clearInterval(timerInterval);
+                if (config.mode === 'online') {
+                    const c = activeOpponentConn || hostConn;
+                    if(c) sendGameMessage(c, { type: 'GUESS', guess: "PASSED" });
+                }
+                isMyTurn = false;
+                updateTurnUI();
+            }
+        }, 1000);
+    }
+
+    function pressNum(num) {
+        playClickSound();
+        if (!isMyTurn) return;
+        if (!config.allowZero && num === '0') return;
+        if (!config.allowRepeat && currentGuess.includes(num)) return;
+        if (currentGuess.length < config.length) {
+            currentGuess.push(num);
+            updateBoxes();
+        }
+    }
+
+    function deleteNum() {
+        playClickSound();
+        if (!isMyTurn) return;
+        currentGuess.pop();
+        updateBoxes();
+    }
+
+    function clearCurrentInput() {
+        playClickSound();
+        currentGuess = [];
+        updateBoxes();
+    }
+
+    function updateBoxes() {
+        for (let i = 0; i < config.length; i++) {
+            const box = document.getElementById(`box-${i}`);
+            box.innerText = currentGuess[i] || '-';
+        }
+    }
+
+    function submitGuess() {
+        playClickSound();
+        if (!isMyTurn) return;
+        if (currentGuess.length != config.length) return alert(`أدخل ${config.length} أرقام!`);
+
+        clearInterval(timerInterval);
+        const guessStr = currentGuess.join('');
+
+        evaluateMyGuess(guessStr);
+
+        if (config.mode === 'online') {
+            const c = activeOpponentConn || hostConn;
+            turnSeq++;
+            if(c) sendGameMessage(c, { type: 'GUESS', guess: guessStr, round: currentRound, turnSeq: turnSeq });
+            isMyTurn = false;
+        } else if (config.mode === 'ai') {
+            isMyTurn = false;
+            setTimeout(playAITurn, 1200);
+        }
+
+        currentGuess = [];
+        updateBoxes();
+        updateTurnUI();
+    }
+
+    function evaluateMyGuess(guessStr) {
+        const feedback = calculateGuessFeedback(guessStr, Array.isArray(targetSecretCode) ? targetSecretCode.join('') : targetSecretCode);
+        let correctPos = feedback.correctPos, correctNum = feedback.correctNum;
+
+        const history = document.getElementById('history');
+        let dots = '';
+        for (let i = 0; i < correctPos; i++) dots += '<div class="dot correct"></div>';
+        for (let i = 0; i < correctNum; i++) dots += '<div class="dot misplaced"></div>';
+        for (let i = 0; i < config.length - (correctPos + correctNum); i++) dots += '<div class="dot wrong"></div>';
+
+        try {
+            const arr = JSON.parse(sessionStorage.getItem('mind_normal_history') || '[]');
+            arr.unshift({guess:guessStr,correctPos,correctNum,round:currentRound});
+            sessionStorage.setItem('mind_normal_history', JSON.stringify(arr.slice(0,200)));
+        } catch(e) {}
+
+        history.innerHTML = `
+            <div class="history-row">
+                <span>تخمينك: <strong class="digits-guess">${guessStr}</strong></span>
+                <div class="feedback-dots">${dots}</div>
+            </div>
+        ` + history.innerHTML;
+
+        if (config.mode === 'online' && !isSpectator) {
+            broadcastSpectatorGuess(myName, guessStr, correctPos, correctNum, currentRound, myWins, opponentWins);
+        }
+
+        if (correctPos === config.length) {
+            myWins++;
+            playWinSound();
+            handleRoundEnd(myName);
+        }
+    }
+
+    function showCorrectGuessPopup(playerName, guess) {
+        let popup = document.getElementById('correct-guess-popup');
+        if (!popup) {
+            popup = document.createElement('div');
+            popup.id = 'correct-guess-popup';
+            popup.className = 'correct-guess-popup';
+            document.body.appendChild(popup);
+        }
+        const safeName = escapeHtml(playerName || 'المنافس');
+        const safeGuess = escapeHtml(guess);
+        popup.innerHTML = `
+            <div class="popup-title">تم اكتشاف الرقم الصحيح!</div>
+            <div class="popup-name">رقم المنافس <strong>${safeName}</strong> هو</div>
+            <div class="popup-code">${safeGuess}</div>
+            <div class="popup-sub">أصاب الرقم بالكامل وأنهى الجولة</div>
+            <div class="popup-progress"></div>
+        `;
+        popup.classList.remove('show');
+        void popup.offsetWidth;
+        popup.classList.add('show');
+        clearTimeout(window.correctGuessPopupTimer);
+        window.correctGuessPopupTimer = setTimeout(() => popup.classList.remove('show'), 2800);
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, ch => ({
+            '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#039;'
+        }[ch]));
+    }
+
+    function calculateGuessFeedback(guessStr, secretStr) {
+        const guess = String(guessStr || '').split('');
+        const secret = String(secretStr || '').split('');
+        let correctPos = 0, correctNum = 0;
+        const remainingGuess = [], remainingSecret = [];
+        for (let i = 0; i < guess.length; i++) {
+            if (guess[i] === secret[i]) correctPos++;
+            else { remainingGuess.push(guess[i]); remainingSecret.push(secret[i]); }
+        }
+        const counts = {};
+        remainingSecret.forEach(d => counts[d] = (counts[d] || 0) + 1);
+        remainingGuess.forEach(d => {
+            if (counts[d] > 0) { correctNum++; counts[d]--; }
+        });
+        return { correctPos, correctNum };
+    }
+
+    function showGuessToast(playerName, guess, correctPos, correctNum) {
+        const toast = document.getElementById('toast');
+        toast.innerHTML = `
+            <div>${escapeHtml(playerName || 'المنافس')} خمن: <strong dir="ltr">[ ${escapeHtml(guess)} ]</strong></div>
+            <div class="toast-guess-feedback">
+                <span class="toast-feedback-item correct">صح وفي مكانه <b>${correctPos}</b></span>
+                <span class="toast-feedback-item misplaced">صح لكن مكان غلط <b>${correctNum}</b></span>
+            </div>`;
+        toast.classList.add('show');
+        clearTimeout(window.toastTimer);
+        window.toastTimer = setTimeout(() => toast.classList.remove('show'), 6000);
+    }
+
+    function processOpponentGuess(guess, packetMeta = {}) {
+        // لا نعالج تخمينًا من جولة قديمة أو تخمينًا مكررًا.
+        const packetRound = Number(packetMeta.round || currentRound);
+        const packetTurn = Number(packetMeta.turnSeq || 0);
+        if (config.mode === 'online' && packetRound !== Number(currentRound)) return;
+        if (packetTurn && packetTurn <= lastAppliedTurnSeq) return;
+        if (packetTurn) lastAppliedTurnSeq = packetTurn;
+
+        playOpponentGuessSound();
+        if (guess !== "PASSED") {
+            const fb = calculateGuessFeedback(guess, myGivenSecret);
+            if (guess === myGivenSecret) {
+                showCorrectGuessPopup(opponentName, guess);
+                opponentWins++;
+                playLoseSound();
+                handleRoundEnd(opponentName);
+                return;
+            }
+            showGuessToast(opponentName, guess, fb.correctPos, fb.correctNum);
+        }
+
+        // لا نسمح بتغيير الدور إلا ونحن داخل الجولة الحالية.
+        if (matchPhase !== 'GAME') return;
+        isMyTurn = true;
+        updateTurnUI();
+    }
+
+    function playAITurn() {
+        let aiGuess = generateRandomCode(config.length).join('');
+        playOpponentGuessSound();
+        { const fb = calculateGuessFeedback(aiGuess, myGivenSecret); showGuessToast('الكمبيوتر', aiGuess, fb.correctPos, fb.correctNum); }
+        
+        if (aiGuess === myGivenSecret) {
+            opponentWins++;
+            playLoseSound();
+            handleRoundEnd("الكمبيوتر");
+            return;
+        }
+
+        isMyTurn = true;
+        updateTurnUI();
+    }
+
+    function showInGameResultModal(winnerName, isFinal, onContinue) {
+        const overlay = document.getElementById('game-result-overlay');
+        if (!overlay) { onContinue(); return; }
+        document.getElementById('game-result-kicker').textContent = isFinal ? 'نهاية المباراة' : `نهاية الجولة ${currentRound}`;
+        document.getElementById('game-result-title').textContent = isFinal ? '🏆 الفائز النهائي' : 'انتهت الجولة';
+        document.getElementById('game-result-winner').textContent = `الفائز: ${winnerName}`;
+        document.getElementById('game-result-score').textContent = `النتيجة: ${myName} ${myWins} - ${opponentWins} ${opponentName}`;
+        document.getElementById('result-name-a').textContent = myName;
+        document.getElementById('result-name-b').textContent = opponentName;
+        document.getElementById('result-code-a').textContent = myGivenSecret || '----';
+        document.getElementById('result-code-b').textContent = Array.isArray(targetSecretCode) ? targetSecretCode.join('') : (targetSecretCode || '----');
+        const btn = document.getElementById('game-result-next');
+        btn.textContent = isFinal ? 'العودة للرئيسية' : 'الجولة التالية';
+        btn.onclick = () => { overlay.classList.remove('show'); setTimeout(onContinue, 180); };
+        overlay.classList.add('show');
+    }
+
+    function handleRoundEnd(winnerName) {
+        updateScoresUI();
+        // المباراة تنتهي بعد عدد الجولات المختار بالكامل، وليس بمجرد الوصول لأغلبية الانتصارات.
+        const isFinal = currentRound >= Number(config.totalRounds || 1);
+        if (config.mode === 'online') {
+            broadcastToSpectators({
+                type: 'SPECTATOR_ROUND_END', round: currentRound, winner: winnerName,
+                scoreA: myWins, scoreB: opponentWins, playerA: myName, playerB: opponentName,
+                secretA: myGivenSecret, secretB: Array.isArray(targetSecretCode) ? targetSecretCode.join('') : String(targetSecretCode || ''),
+                final: isFinal
+            });
+        }
+        showInGameResultModal(winnerName, isFinal, () => {
+            if (isFinal) {
+                stopConnectionWatchdog();
+                clearSessionData();
+                showScreen('main-menu');
+            } else {
+                // لا نغيّر currentRound فعليًا قبل اتفاق الطرفين على بدء الجولة الجديدة.
+                // هذا يمنع اختلاف رقم الجولة إذا ضغط أحد اللاعبين "الجولة التالية" قبل الآخر.
+                pendingNextRoundNumber = currentRound + 1;
+                nextRoundToken++;
+                matchPhase = 'ROUND_SETUP';
+                roundEpoch++;
+                myReadyForNextRound = false;
+                opponentReadyForNextRound = false;
+                opponentNextSecret = '';
+                nextRoundStarting = false;
+                nextRoundStartSentRound = 0;
+                roundStartAcked = false;
+                roundReadyAttempts = 0;
+                roundStartAttempts = 0;
+                clearTimeout(roundReadyRetryTimer);
+                clearTimeout(roundStartRetryTimer);
+                document.getElementById('new-round-secret-input').value = '';
+                document.getElementById('next-round-number').textContent = `الجولة ${pendingNextRoundNumber} من ${config.totalRounds}`;
+                showScreen('new-round-menu');
+                updateNextRoundReadyUI();
+                // لا تبدأ الجولة تلقائيًا: بعد تأكيد الطرفين، صاحب الغرفة فقط يضغط "ابدأ الجولة الجديدة".
+            }
+        });
+    }
+
+    function emergencyOnlineResync(){ return; }
+function updateNextRoundReadyUI() {
+        const hostBtn = document.getElementById('host-start-next-round-btn');
+        const myStatus = document.getElementById('my-round-ready-status');
+        const oppStatus = document.getElementById('opponent-round-ready-status');
+        const title = document.getElementById('round-ready-title');
+        const text = document.getElementById('round-ready-text');
+        const bothReady = !!myReadyForNextRound && !!opponentReadyForNextRound;
+
+        if (myStatus) {
+            myStatus.textContent = myReadyForNextRound ? 'جاهز' : 'لم يؤكد بعد';
+            myStatus.style.color = myReadyForNextRound ? '#00ff88' : '#ffb800';
+        }
+        if (oppStatus) {
+            oppStatus.textContent = opponentReadyForNextRound ? 'جاهز' : 'لم يؤكد بعد';
+            oppStatus.style.color = opponentReadyForNextRound ? '#00ff88' : '#ffb800';
+        }
+        if (title) title.textContent = bothReady ? 'اللاعبان جاهزان' : 'تم تأكيد رقمك السري!';
+        if (text) {
+            if (bothReady) {
+                text.textContent = isRoomHost ? 'الرقمان تم تأكيدهما. اضغط لبدء الجولة الجديدة للاعبين معًا.' : 'الرقمان تم تأكيدهما. في انتظار صاحب الغرفة ليبدأ الجولة.';
+            } else {
+                text.textContent = isRoomHost ? 'في انتظار تأكيد المنافس لرقمه...' : 'في انتظار تأكيد المنافس لرقمه...';
+            }
+        }
+        if (hostBtn) {
+            hostBtn.style.display = isRoomHost ? 'block' : 'none';
+            hostBtn.classList.toggle('btn-disabled', !bothReady);
+            hostBtn.disabled = !bothReady;
+            hostBtn.textContent = bothReady ? `ابدأ الجولة ${pendingNextRoundNumber}` : 'في انتظار جاهزية اللاعبين';
+        }
+    }
+
+    function submitNextRoundSecret() {
+        let inputVal = document.getElementById('new-round-secret-input').value.trim();
+
+        if (!inputVal) {
+            inputVal = generateRandomCode(config.length).join('');
+            document.getElementById('new-round-secret-input').value = inputVal;
+            showToast(`تم اختيار رقمك السري تلقائياً: ${inputVal}`);
+        }
+
+        if (!isValidCode(inputVal)) {
+            return alert(`الرقم السري يجب أن يكون ${config.length} أرقام صحيحة حسب إعدادات اللعبة.`);
+        }
+
+        myGivenSecret = inputVal;
+        myReadyForNextRound = true;
+        updateNextRoundReadyUI();
+
+        if (config.mode === 'ai') {
+            targetSecretCode = generateRandomCode(config.length);
+            startCommonGame(true);
+            return;
+        }
+
+        if (config.mode === 'online') {
+            const c = activeOpponentConn || hostConn;
+            if (!c) {
+                myReadyForNextRound = false;
+                updateNextRoundReadyUI();
+                showToast('الاتصال بالمنافس غير جاهز، جاري إعادة الاتصال...');
+                scheduleReconnect();
+                return;
+            }
+
+            // التأكيد هنا لا يبدأ الجولة. فقط يسجل أن اللاعب جهز رقمه.
+            matchPhase = 'ROUND_SETUP';
+            showScreen('waiting-round-menu');
+            updateNextRoundReadyUI();
+            sendRoundReadyReliable();
+            showToast('تم تأكيد رقمك. في انتظار تأكيد المنافس...');
+        }
+    }
+
+    function sendRoundReadyReliable() {
+        if (config.mode !== 'online' || !myReadyForNextRound || !pendingNextRoundNumber) return;
+        const c = activeOpponentConn || hostConn;
+        if (!c) { scheduleReconnect(); return; }
+
+        roundReadyAttempts++;
+        sendGameMessage(c, {
+            type: 'PLAYER_NEXT_READY',
+            secret: myGivenSecret,
+            round: pendingNextRoundNumber,
+            token: nextRoundToken
+        });
+
+        clearTimeout(roundReadyRetryTimer);
+        if (roundReadyAttempts < ROUND_RETRY_LIMIT && matchPhase === 'ROUND_SETUP') {
+            roundReadyRetryTimer = setTimeout(sendRoundReadyReliable, ROUND_RETRY_MS);
+        }
+    }
+
+    function sendRoundStartReliable(c, roundToStart, secret) {
+        if (!c || !c.open) { scheduleReconnect(); return; }
+
+        roundStartAttempts++;
+        sendGameMessage(c, {
+            type: 'START_NEXT_ROUND',
+            round: roundToStart,
+            secret: secret,
+            startTurn: true,
+            token: nextRoundToken,
+            epoch: roundEpoch
+        });
+
+        clearTimeout(roundStartRetryTimer);
+        if (!roundStartAcked && roundStartAttempts < ROUND_RETRY_LIMIT && matchPhase === 'ROUND_STARTING') {
+            roundStartRetryTimer = setTimeout(() => sendRoundStartReliable(c, roundToStart, secret), ROUND_RETRY_MS);
+        }
+    }
+
+    function startNextRoundByHost() {
+        if (config.mode !== 'online' || !isRoomHost || nextRoundStarting) return;
+
+        const roundToStart = Number(pendingNextRoundNumber || 0);
+        const c = activeOpponentConn;
+        const opponentSecret = String(opponentNextSecret || '');
+
+        if (!roundToStart) return showToast('الجولة التالية غير جاهزة.');
+        if (!myReadyForNextRound || !opponentReadyForNextRound) {
+            showToast('لا يمكن البدء حتى يؤكد اللاعبان الرقمين.');
+            updateNextRoundReadyUI();
+            return;
+        }
+        if (!c || !c.open) {
+            showToast('الاتصال بالمنافس غير مستقر، جاري إعادة الاتصال...');
+            scheduleReconnect();
+            return;
+        }
+        if (!isValidCode(myGivenSecret) || !isValidCode(opponentSecret)) {
+            showToast('أحد الرقمين السريين غير صالح، أعيدوا التأكيد.');
+            return;
+        }
+
+        nextRoundStarting = true;
+        matchPhase = 'ROUND_STARTING';
+        roundStartAcked = false;
+        roundStartAttempts = 0;
+        currentRound = roundToStart;
+        targetSecretCode = opponentSecret.split('');
+        document.getElementById('new-round-secret-input').value = '';
+
+        // نرسل أمر البداية قبل تنظيف حالات الجاهزية.
+        sendRoundStartReliable(c, roundToStart, myGivenSecret);
+
+        broadcastToSpectators({
+            type: 'SPECTATOR_ROUND_START',
+            round: roundToStart,
+            playerA: myName, playerB: opponentName,
+            scoreA: myWins, scoreB: opponentWins
+        });
+
+        myReadyForNextRound = false;
+        opponentReadyForNextRound = false;
+        opponentNextSecret = '';
+        pendingNextRoundNumber = 0;
+
+        // المضيف يدخل الجولة فورًا؛ المنافس سيدخل عند استلام START_NEXT_ROUND.
+        startCommonGame(true);
+        nextRoundStarting = false;
+    }
+
+    function tryStartNextOnlineRound() {
+        // مهم: هذه الدالة لم تعد تبدأ الجولة تلقائيًا.
+        // دورها فقط تحديث شاشة الجاهزية وإظهار زر البدء للمضيف عندما يصبح الطرفان جاهزين.
+        if (config.mode !== 'online') return;
+        updateNextRoundReadyUI();
+    }
+
+    /* --- إدارة الشات النصي --- */
+    function toggleChatModal() {
+        playClickSound();
+        const modal = document.getElementById('chat-modal');
+        const badge = document.getElementById('chat-badge');
+        if (modal.style.display === 'flex') {
+            modal.style.display = 'none';
+        } else {
+            modal.style.display = 'flex';
+            badge.style.display = 'none';
+        }
+    }
+
+    function sendChatMessage() {
+        playClickSound();
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+
+        appendMsg(text, 'me');
+        const c = activeOpponentConn || hostConn;
+        if (c) c.send({ type: 'CHAT_MSG', text: text, senderName: myName });
+        if (activeOpponentConn) broadcastToSpectators({ type: 'CHAT_MSG', text: text, senderName: myName });
+
+        input.value = '';
+    }
+
+    function receiveChatMessage(text, senderName) {
+        playOpponentGuessSound();
+        appendMsg(`${senderName || opponentName}: ${text}`, 'other');
+        const modal = document.getElementById('chat-modal');
+        if (modal.style.display !== 'flex') {
+            document.getElementById('chat-badge').style.display = 'block';
+        }
+    }
+
+    function appendMsg(text, sender) {
+        const box = document.getElementById('chat-messages');
+        const div = document.createElement('div');
+        div.className = `msg ${sender}`;
+        div.innerText = text;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+
+/* ===== GUESS IT GROUP MODE v8 ===== */
+let gx={peer:null,host:false,conn:null,players:[],max:2,rounds:3,len:4,zero:true,repeat:false,round:1,secret:'',turn:0,history:[],started:false,phase:'LOBBY',ready:{},currentGuess:[],excluded:new Set(),roomId:'',roundId:0,roundResult:null,localHistory:[],playerToken:''};
+function guessItShowCreate(){showScreen('guessit-create')}
+function guessItShowJoin(){showScreen('guessit-join')}
+function gxReset(){try{gx.peer&&gx.peer.destroy()}catch(e){};document.getElementById('gx-round-result')?.classList.remove('show');gx={peer:null,host:false,conn:null,players:[],max:2,rounds:3,len:4,zero:true,repeat:false,round:1,secret:'',turn:0,history:[],started:false,phase:'LOBBY',ready:{},currentGuess:[],excluded:new Set(),roomId:'',roundId:0,roundResult:null,localHistory:[]}}
+function gxv(id){return document.getElementById(id).value}
+function gxPublicPlayers(){return gx.players.map(p=>({id:p.id,name:p.name,score:p.score||0,host:!!p.host,wins:p.wins||0,winGuesses:p.winGuesses||0,winGuessTotal:p.winGuessTotal||0,totalGuesses:p.totalGuesses||0}))}
+function gxCreate(){
+ gxReset();gx.host=true;gx.playerToken='host-'+Math.random().toString(36).slice(2)+Date.now();gx.max=+gxv('gx-max');gx.rounds=+gxv('gx-rounds');gx.len=+gxv('gx-len');gx.zero=document.getElementById('gx-zero').checked;gx.repeat=document.getElementById('gx-repeat').checked;
+ const name=(gxv('gx-name')||'المنشئ').trim();gx.players=[{id:null,token:gx.playerToken,name,score:0,wins:0,winGuesses:0,winGuessTotal:0,totalGuesses:0,roundGuesses:0,host:true,conn:null}];
+ const roomId=String(Math.floor(100000000+Math.random()*900000000));gx.roomId=roomId;
+sessionStorage.setItem('gx_recovery',JSON.stringify({roomId,host:true,name,token:gx.playerToken}));
+gx.peer=createGamePeer(roomId);
+ gx.peer.on('open',id=>{gx.players[0].id=id;document.getElementById('gx-room-code').innerText='كود الغرفة: '+id;gxLobby();showScreen('guessit-lobby')});
+ gx.peer.on('connection',c=>{c.on('data',d=>gxHost(c,d));c.on('close',()=>{const p=gx.players.find(x=>x.conn===c);if(p&&!gx.started){gx.players=gx.players.filter(x=>x!==p);gxSyncLobby()}else if(p){try{if(window.v28GxDisconnect)window.v28GxDisconnect(p);else{p.offline=true;gxBroadcastState()}}catch(e){p.offline=true;gxBroadcastState()}}})});
+ gx.peer.on('error',e=>gxStatus('حصلت مشكلة في الاتصال بالغرفة. حاول إعادة الدخول.'));
+}
+function gxJoin(){
+ gxReset();let name=(gxv('gx-join-name')||'لاعب').trim(),rid=gxv('gx-room').trim();gx.playerToken=sessionStorage.getItem('gx_player_token')||('p-'+Math.random().toString(36).slice(2)+Date.now());sessionStorage.setItem('gx_player_token',gx.playerToken);if(!/^\d{9}$/.test(rid)){alert('كود الغرفة يجب أن يكون 9 أرقام.');return}
+ sessionStorage.setItem('gx_recovery',JSON.stringify({roomId:rid,host:false,name,token:gx.playerToken}));
+gx.peer=createGamePeer();gx.peer.on('open',id=>{
+ gx.conn=gx.peer.connect(rid,{reliable:true});
+ gx.conn.on('open',()=>gx.conn.send({t:'join',id,name,token:gx.playerToken,rejoin:true}));
+gx.conn.on('data',gxClient);gx.conn.on('close',()=>gxStatus('انقطع الاتصال بالمضيف، حاول إعادة الاتصال.'));showScreen('guessit-lobby')});gx.peer.on('error',()=>gxStatus('تعذر الاتصال بالغرفة.'));
+}
+function gxEmergencyResync(){ return; }
+function gxStatus(text){const e=document.getElementById('gx-status');if(e)e.innerText=text}
+function gxHost(c,d){
+ if(!d||!d.t)return;
+ if(d.t==='ping'){gxSend(gx.players.find(x=>x.conn===c),{t:'pong',ts:d.ts});return}
+ if(d.t==='join'){
+   // إعادة اتصال لاعب موجود بعد Refresh: نستعيد نفس اللاعب ونرسل له الحالة الحالية.
+   const re = gx.players.find(x=>x && x.token && d.token && x.token===d.token && !x.host);
+   if(re){
+     re.id=d.id; re.conn=c; re.offline=false; re.eliminated=false; re.name=String(d.name||re.name||'لاعب');
+     if(re._disconnectTimer){clearInterval(re._disconnectTimer);re._disconnectTimer=null}
+     c.on('close',()=>{ if(re.conn===c){try{if(window.v28GxDisconnect)window.v28GxDisconnect(re);else{re.offline=true;gxBroadcastState()}}catch(e){re.offline=true;gxBroadcastState();} } });
+     gxSend(re,gxHostStateFor(re));
+     gxSend(re,{t:'rejoin-ok',roundId:gx.roundId,phase:gx.phase});
+     gxSyncLobby();gxBroadcastState();gxLobby();return;
+   }
+   if(gx.players.length<gx.max&&gx.phase==='LOBBY'){
+     if(gx.players.some(p=>p.id===d.id))return;
+     gx.players.push({id:d.id,token:String(d.token||('p-'+d.id)),name:String(d.name||'لاعب'),score:0,wins:0,winGuesses:0,winGuessTotal:0,totalGuesses:0,roundGuesses:0,host:false,conn:c,offline:false});
+     gxSyncLobby();gxLobby();return;
+   }
+   return;
+ }
+ const p=gx.players.find(x=>x.conn===c||x.id===c.peer);
+ if(!p)return;
+ if(d.t==='ready'&&gx.phase==='READY'){
+   gx.ready[p.id]=true;
+   gxSend(p,gxHostStateFor(p));
+   gxBroadcastState();gxLobby();return;
+ }
+ if(d.t==='guess'&&gx.phase==='GAME'&&Number(d.roundId)===gx.roundId&&gx.players[gx.turn]?.id===p.id&&!p.offline){gxResolve(p,String(d.g||''));return}
+ if(d.t==='leave'){gx.players=gx.players.filter(x=>x!==p);gxSyncLobby();gxLobby()}
+}
+function gxSend(p,d){if(p&&p.conn&&p.conn.open){try{p.conn.send(d);return true}catch(e){}}return false}
+function gxBroadcast(d){gx.players.forEach(p=>{if(p.conn)gxSend(p,d)})}
+function gxHeartbeat(){try{if(!gx.peer||gx.peer.destroyed)return;if(gx.host){gx.players.forEach(p=>{if(p.conn&&p.conn.open)gxSend(p,{t:'ping',ts:Date.now()})})}else if(gx.conn&&gx.conn.open){gx.conn.send({t:'ping',ts:Date.now()})}}catch(e){}}
+setInterval(gxHeartbeat,4500);
+function gxSyncLobby(){gxBroadcast({t:'lobby',players:gxPublicPlayers(),max:gx.max,rounds:gx.rounds,len:gx.len,zero:gx.zero,repeat:gx.repeat,phase:gx.phase,round:gx.round})}
+function gxHostStateFor(p){return {t:'state',players:gxPublicPlayers(),round:gx.round,rounds:gx.rounds,turn:gx.turn,phase:gx.phase,roundId:gx.roundId,ready:Object.keys(gx.ready).filter(id=>gx.ready[id]),myHistory:p?gx.history.filter(h=>h.id===p.id):[]}}
+function gxBroadcastState(){gx.players.forEach(p=>gxSend(p,gxHostStateFor(p)));gxRender()}
+function gxClient(d){
+ if(!d)return;
+ if(d.t==='ping'){try{gx.conn&&gx.conn.open&&gx.conn.send({t:'pong',ts:d.ts})}catch(e){}return}
+ if(d.t==='gx_disconnect'){
+   const who=String(d.name||'لاعب');
+   gxStatus(d.turn?`تم انقطاع الاتصال عن ${who} — أمامه 30 ثانية للعودة.`:`تم انقطاع الاتصال عن ${who} — سيُنتظر حتى يأتي دوره.`);
+   return;
+ }
+ if(d.t==='gx_disconnect_timer'){
+   gxStatus(`دور ${String(d.name||'لاعب')} — منقطع، المتبقي ${Math.max(0,Number(d.left)||0)} ثانية`);
+   return;
+ }
+ if(d.t==='gx_disconnect_skip'){
+   gxStatus(`انتهت مهلة ${String(d.name||'اللاعب المنقطع')} — تم تجاوز دوره.`);
+   return;
+ }
+ if(d.t==='gx_reconnected'){gxStatus(`تم استعادة اتصال ${String(d.name||'لاعب')} — عاد لاستكمال الجيم.`);return}
+ if(d.t==='lobby'){gx.players=d.players||[];gx.max=d.max;gx.rounds=d.rounds;gx.len=d.len;gx.zero=d.zero;gx.repeat=d.repeat;gx.round=d.round||1;gx.phase=d.phase||'LOBBY';gxLobby();return}
+ if(d.t==='state'){
+ gx.players=d.players||gx.players;gx.round=d.round;gx.rounds=d.rounds;gx.turn=d.turn;gx.phase=d.phase;gx.roundId=d.roundId;
+ gx.history=d.myHistory||gx.history;gx.localHistory=gx.history.slice();gx.ready={};(d.ready||[]).forEach(id=>gx.ready[id]=true);
+ const me=gxMe(); if(me&&gx.ready[me.id]) gxStopReadyRetry();
+ gxRender();return
+}
+ if(d.t==='gx_guess_notice'){
+  if(d.roundId && Number(d.roundId)!==Number(gx.roundId)) return;
+  gx._seenNoticeIds=gx._seenNoticeIds||new Set();
+  const qid=String(d.guessId||'');
+  if(qid && gx._seenNoticeIds.has(qid)) return;
+  if(qid) gx._seenNoticeIds.add(qid);
+  gxFlash(d.guesserName,d.cp,d.cn);
+  return;
+}
+ if(d.t==='history'){if(d.item.id===gxMe()?.id && !gx.history.some(h=>h.roundId===d.item.roundId&&h.id===d.item.id&&h.g===d.item.g)){gx.history.push(d.item);gx.localHistory=gx.history.slice()}gxRenderHistory();return}
+ if(d.t==='roundover'){gx.players=d.players||gx.players;gx.phase='READY';gx.ready={};gxRoundOver(d.winner,d.secret,d.final);return}
+ if(d.t==='final'){gx.players=d.players||gx.players;gxShowFinal(d.winner,d.secret);return}
+}
+function gxLobby(){
+ const list=document.getElementById('gx-players');if(list)list.innerHTML=gx.players.map((p,i)=>`<div class="seat-card filled"><strong>${escapeHtml(p.name)}</strong> ${p.host?'(المنشئ)':''} <span style="opacity:.55">${p.score||0} نقطة</span></div>`).join('');
+ const status=document.getElementById('gx-status');if(status)status.innerText=`${gx.players.length} / ${gx.max} لاعبين`;
+ const host=document.getElementById('gx-host');if(!host)return;
+ if(gx.host&&gx.phase==='LOBBY'&&gx.players.length>=2)host.innerHTML='<button class="btn btn-online" onclick="gxBeginReady()">ابدأ الاستعداد</button>';
+ else if(gx.host&&gx.phase==='READY')host.innerHTML=`<button class="btn btn-online" ${gxAllReady()?'':'disabled'} onclick="gxStartRound()">${gxAllReady()?'ابدأ الجولة':'في انتظار جاهزية الجميع'}</button>`;
+ else host.innerHTML='';
+}
+function gxBeginReady(){if(!gx.host||gx.players.length<2)return;gx.phase='READY';gx.ready={};gxBroadcastState();gxLobby();showScreen('guessit-game');gxRenderReady()}
+function gxAllReady(){return gx.players.length>=2&&gx.players.every(p=>gx.ready[p.id]===true)}
+function gxReady(){
+ if(gx.phase!=='READY')return;
+ const me=gxMe(); if(!me)return;
+ gx.ready[me.id]=true;
+ if(gx.host){ gxBroadcastState();gxLobby();gxRenderReady();return; }
+ gxReadyAttempts=0;
+ gxSendReadyReliable();
+ gxRenderReady();
+}
+let gxReadyAttempts=0,gxReadyTimer=null;
+function gxSendReadyReliable(){
+ if(gx.host||gx.phase!=='READY')return;
+ if(gx.conn&&gx.conn.open){
+   try{gx.conn.send({t:'ready',token:gx.playerToken,roundId:gx.roundId,requestId:`ready-${gx.roundId}-${Date.now()}`});}catch(e){}
+ }
+ clearTimeout(gxReadyTimer);
+ if(gxReadyAttempts++<45) gxReadyTimer=setTimeout(gxSendReadyReliable,900);
+}
+function gxStopReadyRetry(){gxReadyAttempts=99;clearTimeout(gxReadyTimer);}
+function gxCode(){let a='';while(a.length<gx.len){let n=Math.floor(Math.random()*10).toString();if(!gx.zero&&n==='0')continue;if(!gx.repeat&&a.includes(n))continue;a+=n}return a}
+function gxStartRound(){
+ if(!gx.host||!gxAllReady())return;if(gx.round>gx.rounds)return;
+ if(gx.roundId>0) gx.round++;
+ if(gx.round>gx.rounds)return;
+ gx.secret=gxCode();gx.turn=0;gx.roundId++;gx.phase='GAME';gx.started=true;gx.history=[];gx.localHistory=[];gx.players.forEach(p=>p.roundGuesses=0);gx.ready={};gx.currentGuess=[];gx.excluded=new Set();gx.roundResult=null;document.getElementById('gx-round-result')?.classList.remove('show');
+ gxBroadcastState();gxRender();
+}
+function gxMe(){return gx.host?gx.players[0]:gx.players.find(p=>p.id===gx.peer?.id)}
+function gxMyTurn(){const me=gxMe();return !!(me&&gx.players[gx.turn]&&gx.players[gx.turn].id===me.id)}
+function gxGuess(){if(gx.phase!=='GAME'||!gxMyTurn())return;if(gx.currentGuess.length!==gx.len){gxStatus(`أدخل ${gx.len} أرقام.`);return}const g=gx.currentGuess.join('');if(gx.host)gxResolve(gx.players[0],g);else if(gx.conn&&gx.conn.open)gx.conn.send({t:'guess',g,roundId:gx.roundId});gx.currentGuess=[];gxUpdateBoxes()}
+function gxResolve(p,g){
+ if(g.length!==gx.len||!/^[0-9]+$/.test(g))return;
+ const fb=calculateGuessFeedback(g,gx.secret);const hist={id:p.id,name:p.name,g,cp:fb.correctPos,cn:fb.correctNum,roundId:gx.roundId};gx.history.push(hist);// إشعار التخمين: يصل لكل اللاعبين الآخرين فقط، وصاحب التخمين لا يستقبله.
+// بث إشعار التخمين لكل اللاعبين الآخرين فقط.
+// نرسل هوية صاحب التخمين بشكل صريح، وكل جهاز مستلم يقرر محليًا هل هو صاحب التخمين أم لا.
+const noticePacket={
+  t:'gx_guess_notice',
+  guesserId:String(p.id),
+  guesserName:String(p.name||'لاعب'),
+  cp:Number(fb.correctPos)||0,
+  cn:Number(fb.correctNum)||0,
+  roundId:gx.roundId,
+  guessId:`${p.id}-${gx.roundId}-${Date.now()}-${Math.random().toString(36).slice(2,8)}`
+};
+if(window.gxV26BroadcastGuessNotice)
+  gxV26BroadcastGuessNotice(noticePacket,p.id);
+try{
+  if(typeof gxFlash==='function') gxFlash(noticePacket.guesserName,noticePacket.cp,noticePacket.cn);
+  if(window.gameSfx && typeof gameSfx.guess==='function') gameSfx.guess();
+}catch(e){}if(gx.host&&p.id===gx.players[0].id){gx.localHistory.push(hist);gxRenderHistory()}else{gxSend(p,{t:'history',item:hist});}
+ p.totalGuesses=(p.totalGuesses||0)+1;p.roundGuesses=(p.roundGuesses||0)+1;if(fb.correctPos===gx.len){p.score=(p.score||0)+3;p.wins=(p.wins||0)+1;p.winGuessTotal=(p.winGuessTotal||0)+(p.roundGuesses||1);p.roundGuesses=0;gx.phase='ROUNDOVER';gx.started=false;const final=gx.round>=gx.rounds;gx.ready={};const result={winner:p.name,secret:gx.secret,players:gxPublicPlayers(),final};gx.roundResult=result;gxBroadcast({t:'roundover',...result});gxRoundOver(p.name,gx.secret,final);return}
+ gx.turn=(gx.turn+1)%gx.players.length;gxBroadcastState();gxRender();
+}
+function gxRoundOver(winner,secret,final){
+ gx.phase=final?'FINAL':'ROUNDOVER';gx.currentGuess=[];gxUpdateBoxes();
+ const ranked=gx.players.slice().sort((a,b)=>(b.score||0)-(a.score||0)||(a.winGuessTotal||999999)-(b.winGuessTotal||999999)||(a.totalGuesses||999999)-(b.totalGuesses||999999));
+ const rankHtml=ranked.map((p,i)=>`<div class="gx-round-rank-row"><span>${i+1}. ${escapeHtml(p.name)}</span><b>${p.score||0} نقطة</b></div>`).join('');
+ const ov=document.getElementById('gx-round-result');
+ if(ov){document.getElementById('gx-result-winner').innerText=`${winner} كسب الجولة +3 نقاط`;document.getElementById('gx-result-code').innerText=secret;document.getElementById('gx-result-points').innerText=final?'هذه آخر جولة — النتيجة النهائية بعد التأكيد':'الترتيب الحالي بالنقاط';document.getElementById('gx-result-ranking').innerHTML=rankHtml;ov.classList.add('show')}
+ if(final){showScreen('guessit-game');gxRenderScores();return}
+ showScreen('guessit-game');gxRenderScores();
+}
+function gxConfirmRoundResult(){
+ const ov=document.getElementById('gx-round-result');if(ov)ov.classList.remove('show');
+ if(gx.phase==='FINAL'){gxShowFinal(gx.roundResult?.winner||'',gx.roundResult?.secret||gx.secret);return}
+ gx.phase='READY';gx.ready={};gxRenderReady();
+}
+function gxPlayVictory(){try{if(window.gxVictoryCtx){window.gxVictoryCtx.close()}window.gxVictoryCtx=new (window.AudioContext||window.webkitAudioContext)();const c=window.gxVictoryCtx;const now=c.currentTime;[[523.25,0,.22],[659.25,.16,.22],[783.99,.32,.28],[1046.5,.54,.5],[783.99,1.0,.22],[1046.5,1.16,.65]].forEach(([f,t,d])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,now+t);g.gain.exponentialRampToValueAtTime(.12,now+t+.03);g.gain.exponentialRampToValueAtTime(.0001,now+t+d);o.connect(g);g.connect(c.destination);o.start(now+t);o.stop(now+t+d+.04)})}catch(e){}}
+function gxShowFinal(winner,secret){
+ const e=document.getElementById('gx-ready-panel');if(!e)return;
+ const ranked=gx.players.slice().sort((a,b)=>(b.score||0)-(a.score||0)||(a.winGuessTotal||999999)-(b.winGuessTotal||999999)||(a.totalGuesses||999999)-(b.totalGuesses||999999));
+ const podium=ranked.slice(0,3).map((p,i)=>`<div class="gx-podium-item ${i===0?'first':''}"><div class="gx-podium-rank">${['🥇','🥈','🥉'][i]}</div><div class="gx-podium-name">${escapeHtml(p.name)}</div><div class="gx-podium-score">${p.score||0} نقطة</div></div>`).join('');
+ e.innerHTML=`<div class="gx-win-card"><div class="gx-win-title">🏆 انتهت المباراة</div><div style="margin-top:7px;font-size:14px;font-weight:900">البطل: ${escapeHtml(ranked[0]?.name||winner)}</div><div class="gx-win-code">${escapeHtml(secret)}</div><div class="gx-podium">${podium}</div><div class="gx-final-list">${ranked.map((p,i)=>`<div class="gx-final-row ${i===0?'champion':''}"><span>${i+1}. ${escapeHtml(p.name)}</span><b>${p.score||0} نقطة · ${p.wins||0} فوز</b></div>`).join('')}</div></div>`;
+ showScreen('guessit-game');gxRenderScores();gxPlayVictory();
+}
+function gxRender(){if(gx.phase==='GAME')gxGame();else if(gx.phase==='READY')gxRenderReady();gxRenderScores();gxLobby()}
+function gxRenderScores(){const e=document.getElementById('gx-score');if(e){const me=gxMe();e.innerHTML=gx.players.map(p=>`<span class='${me&&p.id===me.id?'me-score':''}'>${escapeHtml(p.name)}: <b>${p.score||0}</b></span>`).join('')}}
+function gxRenderReady(){showScreen('guessit-game');const panel=document.getElementById('gx-ready-panel');if(!panel)return;const names=gx.players.map(p=>`<span>${escapeHtml(p.name)} ${gx.ready[p.id]?'✓':'…'}</span>`).join('');const me=gxMe();const mine=me&&gx.ready[me.id];panel.innerHTML=`<div class="gx-ready-box"><strong>${gxAllReady()?'الجميع جاهز — المنشئ يبدأ الجولة':'في انتظار جاهزية اللاعبين'}</strong><div class="gx-ready-list">${names}</div></div>${mine?'':'<button class="btn btn-online" style="margin-top:8px" onclick="gxReady()">أنا مستعد</button>'}`;if(gx.host&&gxAllReady())document.getElementById('gx-ready-panel').innerHTML+=`<button class="btn btn-online" style="margin-top:8px" onclick="gxStartRound()">ابدأ الجولة</button>`;}
+function gxGame(){
+ showScreen('guessit-game');gxRenderScores();
+ const round=document.getElementById('gx-round');if(round)round.innerText=`الجولة ${gx.round} من ${gx.rounds}`;
+ const me=gxMe(),turnPlayer=gx.players[gx.turn];
+ document.getElementById('gx-player-focus').innerText=turnPlayer?`دور ${turnPlayer.name}`:'';
+ document.getElementById('gx-turn').innerText=gxMyTurn()?'دورك الآن':'في انتظار دورك';
+ document.getElementById('gx-ready-panel').innerHTML='';
+ gxUpdateBoxes();gxRenderHistory();
+}
+function gxRenderHistory(){const e=document.getElementById('gx-history');if(!e)return;const mine=gx.localHistory||[];if(!mine.length){e.innerHTML='<div style="text-align:center;color:#68738d;font-size:11px;padding:14px">سجل التخمينات سيظهر هنا</div>';return}e.innerHTML=mine.slice().reverse().map(h=>{let dots='';for(let i=0;i<gx.len;i++)dots+=`<div class="dot ${i<h.cp?'correct':i<h.cp+h.cn?'misplaced':'wrong'}"></div>`;return `<div class="gx-history-row"><div><div style="font-size:10px;color:#00f2fe;font-weight:900;margin-bottom:2px">${escapeHtml(h.name)}</div><div class="gx-history-code" dir="ltr">${escapeHtml(h.g)}</div><div class="gx-history-meta">${h.cp} صح وفي مكانه — ${h.cn} صح لكن مكان غلط</div></div><div class="feedback-dots">${dots}</div></div>`}).join('')}
+function gxUpdateBoxes(){const e=document.getElementById('gx-boxes');if(!e)return;e.innerHTML='';for(let i=0;i<gx.len;i++)e.innerHTML+=`<div class="digit-box">${gx.currentGuess[i]||'-'}</div>`;e.innerHTML+=`<button id="gx-send" class="btn btn-online gx-inline-submit" onclick="gxGuess()" ${gxMyTurn()?'':'disabled'}>خمن</button>`;document.querySelectorAll('.gx-num').forEach(b=>{const n=b.dataset.num;b.classList.toggle('gx-excluded',gx.excluded.has(n));});}
+function gxAddNum(n){if(gx.phase!=='GAME'||!gxMyTurn()||gx.currentGuess.length>=gx.len||gx.excluded.has(n))return;if(!gx.zero&&n==='0')return;if(!gx.repeat&&gx.currentGuess.includes(n))return;gx.currentGuess.push(n);gxUpdateBoxes()}
+function gxDelete(){if(!gxMyTurn())return;gx.currentGuess.pop();gxUpdateBoxes()}
+function gxClear(){if(!gxMyTurn())return;gx.currentGuess=[];gxUpdateBoxes()}
+function gxFlash(name,cp,cn){let e=document.getElementById('gx-flash');if(!e){e=document.createElement('div');e.id='gx-flash';e.className='gx-flash';e.innerHTML='<div class="gx-flash-card"><div class="gx-flash-name"></div><div class="gx-flash-lamps"></div></div>';document.body.appendChild(e)}e.querySelector('.gx-flash-name').innerText=`${name} خمن`;let lamps='';for(let i=0;i<gx.len;i++)lamps+=`<span class="gx-lamp ${i<cp?'correct':i<cp+cn?'misplaced':'wrong'}"></span>`;e.querySelector('.gx-flash-lamps').innerHTML=lamps;e.classList.add('show');clearTimeout(window.gxFlashTimer);window.gxFlashTimer=setTimeout(()=>e.classList.remove('show'),6000)}
+function gxLeave(){try{if(gx.host)gxBroadcast({t:'roomclosed'});else if(gx.conn&&gx.conn.open)gx.conn.send({t:'leave'})}catch(e){}sessionStorage.removeItem('gx_recovery');sessionStorage.removeItem('gx_player_token');gxReset();showScreen('main-menu')}
+// keypad + long press to exclude numbers, matching the main game behavior
+function gxBindKeypad(){
+ document.querySelectorAll('.gx-num').forEach(btn=>{
+   let timer=null, longTriggered=false, pointerActive=false;
+   const startPress=()=>{
+     pointerActive=true; longTriggered=false;
+     clearTimeout(timer);
+     timer=setTimeout(()=>{
+       if(!pointerActive) return;
+       longTriggered=true;
+       const n=String(btn.dataset.num);
+       if(gx.excluded.has(n)){
+         gx.excluded.delete(n);
+         btn.classList.remove('gx-excluded');
+         gxStatus(`الرقم ${n} عاد للاستخدام`);
+       }else{
+         gx.excluded.add(n);
+         btn.classList.add('gx-excluded');
+         gx.currentGuess=gx.currentGuess.filter(x=>x!==n);
+         gxStatus(`الرقم ${n} تم استبعاده`);
+       }
+       gxUpdateBoxes();
+       playClickSound();
+     },3000);
+   };
+   const endPress=()=>{
+     pointerActive=false;
+     clearTimeout(timer);
+     timer=null;
+     btn.classList.remove('gx-pressing');
+   };
+   btn.addEventListener('pointerdown',e=>{
+     e.preventDefault();
+     btn.classList.add('gx-pressing');
+     startPress();
+   },{passive:false});
+   btn.addEventListener('pointerup',e=>{
+     e.preventDefault();
+     endPress();
+   },{passive:false});
+   btn.addEventListener('pointercancel',endPress);
+   btn.addEventListener('pointerleave',endPress);
+   btn.addEventListener('click',e=>{
+     e.preventDefault();
+     e.stopPropagation();
+     if(longTriggered){
+       longTriggered=false;
+       return;
+     }
+     const n=String(btn.dataset.num);
+     if(!gx.excluded.has(n)) gxAddNum(n);
+   },true);
+ });
+}
+gxBindKeypad();
+
+</script>
+
+
+<style id="v28-disconnect-style">
+#v28-disconnect-overlay{display:none;position:fixed;inset:0;z-index:99999;
+background:rgba(3,7,15,.82);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:18px}
+#v28-disconnect-overlay.show{display:flex}
+.v28-disconnect-card{width:min(430px,94vw);background:linear-gradient(180deg,#111a2b,#080d18);
+border:1px solid rgba(0,242,254,.45);border-radius:20px;padding:24px;text-align:center;
+box-shadow:0 18px 60px rgba(0,0,0,.55);color:#fff}
+.v28-disconnect-title{font-size:20px;font-weight:900;margin-bottom:10px}
+.v28-disconnect-text{font-size:14px;line-height:1.8;color:#c7d0e5}
+.v28-disconnect-timer{font-size:30px;font-weight:900;color:#00f2fe;margin:12px 0}
+.v28-disconnect-code{font-size:13px;color:#9ca8c0;margin-top:8px}
+.v28-disconnect-ok{margin-top:12px;color:#70ffad;font-size:13px;font-weight:800}
+.v28-final-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+</style>
+<div id="v28-disconnect-overlay">
+ <div class="v28-disconnect-card">
+  <div class="v28-disconnect-title" id="v28-disconnect-title">تم انقطاع الاتصال</div>
+  <div class="v28-disconnect-text" id="v28-disconnect-text"></div>
+  <div class="v28-disconnect-timer" id="v28-disconnect-timer">30</div>
+  <div class="v28-disconnect-code" id="v28-disconnect-code"></div>
+  <div class="v28-disconnect-ok" id="v28-disconnect-ok"></div>
+ </div>
+</div>
+
+<script id="v30-disconnect-logic">
+/* =========================================================
+   V30 — reconnect grace for both games
+   Normal: same token + room within 30s => player rejoin prompt; after 30s => spectator.
+   Guess-It: disconnected players stay in the roster forever; when their turn arrives,
+   they get a 30s grace timer, then only their turn is skipped. Rejoining restores history.
+   ========================================================= */
+(function(){
+ const D={normal:{down:false,who:'',timer:null,endAt:0},gx:{}};
+ function el(id){return document.getElementById(id)}
+ function overlay(on){const e=el('v28-disconnect-overlay');if(e)e.classList.toggle('show',!!on)}
+ function clearTimer(){if(D.normal.timer){clearInterval(D.normal.timer);D.normal.timer=null}D.normal.endAt=0}
+ function normalName(){try{return opponentName||'الخصم'}catch(e){return 'الخصم'}}
+ function normalDown(){
+   if(typeof config==='undefined'||config.mode!=='online'||(typeof isSpectator!=='undefined'&&isSpectator))return;
+   D.normal.down=true;D.normal.who=normalName();
+   showConnectionStatus('تم انقطاع الاتصال عن '+D.normal.who,6000);
+   el('v28-disconnect-title').textContent='تم انقطاع الاتصال';
+   el('v28-disconnect-text').textContent=`تم انقطاع الاتصال عن ${D.normal.who}. يمكنه الدخول بنفس كود الغرفة خلال 30 ثانية لاستكمال اللعب.`;
+   el('v28-disconnect-code').textContent=`كود الغرفة: ${currentRoomId||'—'}`;
+   el('v28-disconnect-timer').textContent='30';
+   el('v28-disconnect-ok').textContent='في انتظار عودة الاتصال...';
+   overlay(true);normalCheckTurn();
+ }
+ function normalReconnect(){
+   if(!D.normal.down)return;
+   D.normal.down=false;clearTimer();
+   el('v28-disconnect-title').textContent='تم استعادة الاتصال';
+   el('v28-disconnect-text').textContent=`تمت عودة ${D.normal.who} إلى المباراة.`;
+   el('v28-disconnect-timer').textContent='✓';el('v28-disconnect-ok').textContent='';
+   setTimeout(()=>overlay(false),900);showConnectionStatus('تم استعادة الاتصال',2500);
+ }
+ function normalCheckTurn(){
+   if(!D.normal.down)return;
+   if(typeof isMyTurn!=='undefined' && !isMyTurn && !D.normal.timer){
+     D.normal.endAt=Date.now()+30000;
+     el('v28-disconnect-ok').textContent='دور اللاعب المنقطع — سيتم احتساب الفوز لك بعد انتهاء المهلة.';
+     D.normal.timer=setInterval(()=>{
+       const left=Math.max(0,Math.ceil((D.normal.endAt-Date.now())/1000));
+       el('v28-disconnect-timer').textContent=String(left);
+       if(!D.normal.down){clearTimer();return}
+       if(left<=0){
+         clearTimer();D.normal.down=false;overlay(false);
+         try{if(typeof handleRoundEnd==='function')handleRoundEnd(typeof myName!=='undefined'?myName:'اللاعب المتصل')}catch(e){}
+       }
+     },250);
+   }
+ }
+ window.v28NormalConnectionDown=normalDown;
+ window.v28NormalConnectionRestored=normalReconnect;
+ window.v28NormalCheckTurn=normalCheckTurn;
+
+ /* ===== Guess-It ===== */
+ const G={offline:new Map(),timers:new Map(),bound:new WeakSet()};
+ function gxName(p){return p&&p.name?p.name:'لاعب'}
+ function gxOnline(){try{return gx.players.filter(p=>!p.offline)}catch(e){return []}}
+ function gxDown(p){
+   if(!p)return;
+   p.offline=true;p.reconnectUntil=Date.now()+315360000000; // roster never expires
+   G.offline.set(String(p.id),Date.now());
+   try{gxStatus(`تم انقطاع الاتصال عن ${gxName(p)} — عند دوره لديه 30 ثانية للعودة.`)}catch(e){}
+   try{gxBroadcast({t:'gx_disconnect',id:p.id,name:p.name,turn:(gx.players[gx.turn]?.id===p.id),until:Date.now()+30000})}catch(e){}
+   gxMaybeStartTimer(p);try{gxRender()}catch(e){}
+ }
+ function gxUp(p){
+   if(!p)return;
+   const was=!!p.offline;p.offline=false;
+   const k=String(p.id);const t=G.timers.get(k);if(t){clearInterval(t);G.timers.delete(k)}
+   if(was){try{gxBroadcast({t:'gx_reconnected',id:p.id,name:p.name})}catch(e){}try{gxStatus('تم استعادة اتصال '+gxName(p))}catch(e){}try{gxBroadcastState();gxRender()}catch(e){}}
+ }
+ function gxMaybeStartTimer(p){
+   if(!p||typeof gx==='undefined'||gx.phase!=='GAME')return;
+   const idx=gx.players.indexOf(p);if(idx!==gx.turn)return;
+   const k=String(p.id);if(G.timers.has(k))return;
+   let end=Date.now()+30000;
+   try{gxBroadcast({t:'gx_disconnect_timer',id:p.id,name:p.name,until:end,left:30})}catch(e){}
+   const timer=setInterval(()=>{
+     if(!p.offline||gx.phase!=='GAME'||gx.players[gx.turn]!==p){clearInterval(timer);G.timers.delete(k);return}
+     const left=Math.max(0,Math.ceil((end-Date.now())/1000));
+     try{gxStatus(`دور ${gxName(p)} — منقطع، المتبقي ${left} ثانية`);gxBroadcast({t:'gx_disconnect_timer',id:p.id,name:p.name,until:end,left})}catch(e){}
+     if(left<=0){clearInterval(timer);G.timers.delete(k);gxOfflineTurnExpired(p)}
+   },250);
+   G.timers.set(k,timer);
+ }
+ function gxOfflineTurnExpired(p){
+   if(!p||!p.offline)return;
+   let next=null,n=gx.turn;
+   for(let i=0;i<gx.players.length;i++){n=(n+1)%gx.players.length;const q=gx.players[n];if(q&&!q.offline&&!q.eliminated){next=n;break}}
+   if(next!=null){gx.turn=next;try{gxBroadcast({t:'gx_disconnect_skip',id:p.id,name:p.name});gxBroadcastState();gxRender()}catch(e){}}
+ }
+ window.v28GxDisconnect=gxDown;window.v28GxReconnect=gxUp;window.v28GxTurnCheck=()=>{try{const p=gx.players[gx.turn];if(p&&p.offline)gxMaybeStartTimer(p)}catch(e){}};
+ setInterval(()=>{
+   try{
+     if(typeof gx==='undefined')return;
+     if(gx.host){gx.players.forEach(p=>{if(p&&p.conn&&!G.bound.has(p.conn)){G.bound.add(p.conn);p.conn.on('open',()=>gxUp(p));p.conn.on('close',()=>gxDown(p));p.conn.on('error',()=>gxDown(p))}})}
+     else if(gx.conn&&!G.bound.has(gx.conn)){G.bound.add(gx.conn);gx.conn.on('open',()=>{const me=gxMe();if(me)gxUp(me)});gx.conn.on('close',()=>{try{gxStatus('تم انقطاع اتصالك بالغرفة — أعد الدخول بنفس الكود للمتابعة')}catch(e){}});gx.conn.on('error',()=>{})}
+     gxV28TurnCheck();
+   }catch(e){}
+ },350);
+ setInterval(()=>{try{normalCheckTurn()}catch(e){}},350);
+})();
+</script>
+</body>
+</html>
+<script>
+(function(){
+  function autoRecoverGuessIt(){
+    try{
+      const rec=JSON.parse(sessionStorage.getItem('gx_recovery')||'null');
+      if(!rec || rec.host) return; // المضيف يظل صاحب الغرفة ولا نعيد إنشاء الغرفة تلقائيًا.
+      const roomInput=document.getElementById('gx-room');
+      const nameInput=document.getElementById('gx-join-name');
+      if(roomInput) roomInput.value=rec.roomId||'';
+      if(nameInput) nameInput.value=rec.name||'لاعب';
+      // لا ندخل اللاعب تلقائيًا أثناء تحميل الصفحة؛ زر الطوارئ هو الآمن.
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',autoRecoverGuessIt);
+  else autoRecoverGuessIt();
+})();
+</script>
+
+<script>
+/* V21 — stable round transition: two-way READY + host-only NEXT ROUND */
+(function(){
+  const W=window;
+  W._v21 = W._v21 || {round:null, sent:0, timer:null, seen:new Set()};
+
+  function roundKey(){
+    try { return String(typeof currentRound!=='undefined'?currentRound:(typeof roundNumber!=='undefined'?roundNumber:0)); }
+    catch(e){ return '0'; }
+  }
+
+  function sendReadyAgain(){
+    try{
+      if(typeof config==='undefined' || config.mode!=='online') return;
+      if(typeof myReadyForNextRound==='undefined' || !myReadyForNextRound) return;
+      if(typeof opponentConnection!=='undefined' && opponentConnection && opponentConnection.open){
+        opponentConnection.send({
+          type:'round-ready',
+          round:roundKey(),
+          stamp:Date.now()
+        });
+      }
+    }catch(e){}
+  }
+
+  // Critical ready packet: resend quietly until the peer acknowledges it.
+  W.v21SendRoundReady=function(){
+    clearTimeout(W._v21.timer);
+    W._v21.sent=0;
+    const loop=()=>{
+      W._v21.sent++;
+      sendReadyAgain();
+      if(W._v21.sent<40) W._v21.timer=setTimeout(loop,750);
+    };
+    loop();
+  };
+
+  W.v21StopReady=function(){ clearTimeout(W._v21.timer); };
+
+  // Whenever the round changes, reset only transition state.
+  let last=roundKey();
+  setInterval(()=>{
+    const now=roundKey();
+    if(now!==last){
+      last=now;
+      W.v21StopReady();
+      W._v21.sent=0;
+    }
+  },300);
+
+  // Keep the existing connection alive; heartbeat never changes gameplay.
+  W.v21Heartbeat=function(conn){
+    if(!conn || conn._v21hb) return;
+    conn._v21hb=true;
+    const t=setInterval(()=>{
+      try{
+        if(!conn.open){ clearInterval(t); return; }
+        conn.send({type:'connection-heartbeat',stamp:Date.now()});
+      }catch(e){}
+    },4000);
+    if(conn.on) conn.on('close',()=>clearInterval(t));
+  };
+
+  // Attach heartbeat to current connection when available.
+  setInterval(()=>{
+    try{
+      if(typeof opponentConnection!=='undefined' && opponentConnection)
+        W.v21Heartbeat(opponentConnection);
+    }catch(e){}
+  },3000);
+})();
+
+/* ===== V22 AUDIO ===== */
+(function(){
+ const A={ctx:null,g:null,on:true};
+ function init(){try{if(!A.ctx)A.ctx=new(window.AudioContext||window.webkitAudioContext)();if(A.ctx.state==='suspended')A.ctx.resume();if(!A.g){A.g=A.ctx.createGain();A.g.gain.value=.22;A.g.connect(A.ctx.destination)}}catch(e){}}
+ function tone(f,d,w='sine',v=.12,delay=0){try{init();if(!A.ctx||!A.g||!A.on)return;let o=A.ctx.createOscillator(),g=A.ctx.createGain(),t=A.ctx.currentTime+delay;o.type=w;o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(A.g);o.start(t);o.stop(t+d+.03)}catch(e){}}
+ window.gameSfx={
+  unlock:init,
+  click:()=>tone(520,.06),
+  join:()=>{tone(440,.1);tone(660,.13,'sine',.12,.08)},
+  ready:()=>{tone(520,.1);tone(780,.15,'sine',.12,.1)},
+  guess:()=>{tone(360,.08);tone(520,.12,'sine',.11,.07)},
+  win:()=>{tone(523,.12,'triangle');tone(659,.12,'triangle',.13,.1);tone(784,.25,'triangle',.15,.2)},
+  champion:()=>{tone(523,.14,'triangle');tone(659,.14,'triangle',.14,.14);tone(784,.16,'triangle',.15,.28);tone(1047,.4,'triangle',.17,.44)},
+  toggle:()=>{A.on=!A.on;if(A.g)A.g.gain.value=A.on?.22:0;return A.on}
+ };
+ document.addEventListener('pointerdown',init,{once:true,passive:true});
+})();
+
+</script>
+
+<script>
+/* ===== V22 CONNECTION HARDENING ===== */
+(function(){
+ const seen=new Map();
+ function watch(c){
+  if(!c||c.__v22)return;c.__v22=true;
+  try{
+   if(c.on)c.on('close',function(){c.__v22=false});
+  }catch(e){}
+ }
+ window.v22Watch=watch;
+ window.v22Seen=function(id){
+  if(!id)return false;id=String(id);
+  if(seen.has(id))return true;
+  seen.set(id,Date.now());
+  if(seen.size>2000){let cut=Date.now()-120000;for(let [k,t] of seen)if(t<cut)seen.delete(k)}
+  return false;
+ };
+ setInterval(function(){
+  try{
+   if(typeof opponentConnection!=='undefined'&&opponentConnection)watch(opponentConnection);
+   if(typeof gx!=='undefined'){
+    if(gx.conn)watch(gx.conn);
+    if(gx.connections&&typeof gx.connections.forEach==='function')gx.connections.forEach(watch);
+   }
+  }catch(e){}
+ },2500);
+ setInterval(function(){
+  try{
+   let a=[];
+   if(typeof opponentConnection!=='undefined'&&opponentConnection)a.push(opponentConnection);
+   if(typeof gx!=='undefined'){
+    if(gx.conn)a.push(gx.conn);
+    if(gx.connections&&typeof gx.connections.forEach==='function')gx.connections.forEach(c=>a.push(c));
+   }
+   a.forEach(c=>{if(c&&c.open)try{c.send({t:'v22-hb',ts:Date.now()})}catch(e){}});
+  }catch(e){}
+ },5000);
+})();
+</script>
+
+<script>
+(function(){
+ function wrap(n,fn){
+  let old=window[n];if(typeof old!=='function'||old.__v22)return;
+  function w(){try{fn()}catch(e){}return old.apply(this,arguments)}w.__v22=true;window[n]=w;
+ }
+ window.addEventListener('load',function(){
+  wrap('playClickSound',()=>gameSfx.click());
+  wrap('gxFlash',()=>gameSfx.guess());
+  wrap('startNextRoundByHost',()=>gameSfx.ready());
+ });
+})();
+</script>
+
+<script>
+(function(){
+  window.gxBroadcastGuessNoticeReliable=function(packet,guesserId){
+    if(!window.gx)return;
+    const gid=String(guesserId), sent=new Set();
+    const send=(c,id)=>{
+      if(!c||!c.open||String(id)===gid||sent.has(String(id)))return;
+      try{c.send(packet);sent.add(String(id))}catch(_){}
+    };
+    try{
+      if(gx.connections&&typeof gx.connections.forEach==='function')
+        gx.connections.forEach((c,id)=>send(c,id));
+      if(Array.isArray(gx.players))gx.players.forEach(p=>{
+        if(!p||p.offline||String(p.id)===gid)return;
+        if(p.conn)send(p.conn,p.id);
+        else if(typeof gxSend==='function'){try{gxSend(p,packet)}catch(_){}}
+      });
+    }catch(_){}
+  };
+})();
+</script>
+
+<script>
+(function(){
+ document.addEventListener('click',function(e){
+   const b=e.target.closest&&e.target.closest('#gx-game button,.gx-num,.gx-action-btn,[data-gx-action]');
+   if(b&&window.gameSfx)try{gameSfx.click()}catch(_){}
+ },true);
+})();
+</script>
+
+<script>
+(function(){
+ setInterval(function(){
+  try{
+   if(typeof gx==='undefined')return;
+   const a=[];
+   if(gx.conn)a.push(gx.conn);
+   if(gx.connections&&typeof gx.connections.forEach==='function')gx.connections.forEach(c=>a.push(c));
+   a.forEach(c=>{if(c&&c.open)try{c.send({t:'gx-v23-hb',ts:Date.now()})}catch(_){}});
+  }catch(_){}
+ },4000);
+})();
+</script>
+
+<script>
+/* ===== V24 CHAT + VOICE FOR GUESS-IT ===== */
+(function(){
+  const V={chatOpen:false,voice:false,stream:null,calls:new Map(),seen:new Set(),toastTimer:null};
+
+  function me(){try{return typeof gxMe==='function'?gxMe():null}catch(e){return null}}
+  function name(){const p=me();return p&&p.name?p.name:'لاعب'}
+  function peers(){
+    const a=[];
+    try{
+      if(typeof gx!=='undefined'){
+        if(gx.conn)a.push(gx.conn);
+        if(gx.connections&&typeof gx.connections.forEach==='function')gx.connections.forEach(c=>a.push(c));
+        if(Array.isArray(gx.players))gx.players.forEach(p=>{if(p&&p.conn)a.push(p.conn)});
+      }
+    }catch(e){}
+    return [...new Set(a)].filter(c=>c&&c.open);
+  }
+  function sendAll(data){
+    peers().forEach(c=>{try{c.send(data)}catch(e){}});
+  }
+  function addMsg(n,text,mine){
+    const box=document.getElementById('gx-chat-messages'); if(!box)return;
+    const d=document.createElement('div');d.className='gx-chat-msg'+(mine?' mine':'');
+    d.textContent=n+': '+text;box.appendChild(d);box.scrollTop=box.scrollHeight;
+  }
+  function toast(n,text){
+    const box=document.getElementById('gx-chat-toast');if(!box)return;
+    const d=document.createElement('div');d.className='item';d.textContent=n+': '+text;
+    box.appendChild(d);setTimeout(()=>d.remove(),6000);
+  }
+
+  window.gxToggleChat=function(){
+    const p=document.getElementById('gx-chat-panel');if(!p)return;
+    V.chatOpen=!V.chatOpen;p.style.display=V.chatOpen?'block':'none';
+    if(V.chatOpen)setTimeout(()=>document.getElementById('gx-chat-input')?.focus(),50);
+    try{gameSfx.click()}catch(e){}
+  };
+  window.gxSendChat=function(){
+    const i=document.getElementById('gx-chat-input');if(!i)return;
+    const text=i.value.trim();if(!text)return;
+    const packet={t:'gx-chat',id:`c-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,name:name(),text};
+    addMsg(packet.name,packet.text,true);toast(packet.name,packet.text);sendAll(packet);i.value='';i.focus();
+    try{gameSfx.click()}catch(e){}
+  };
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&document.activeElement?.id==='gx-chat-input'){e.preventDefault();gxSendChat()}
+  });
+
+  // Hook all current Peer connections so chat/call messages work with both
+  // host and players, without changing the existing game message handlers.
+  function hook(c){
+    if(!c||c.__v24)return;c.__v24=true;
+    const oldOn=c.on;
+    // PeerJS supports on('data'); adding another listener is safe.
+    try{
+      c.on('data',d=>{
+        if(!d||!d.t)return;
+        if(d.t==='gx-chat'){
+          if(V.seen.has(d.id))return;V.seen.add(d.id);
+          addMsg(String(d.name||'لاعب'),String(d.text||''),false);
+          toast(String(d.name||'لاعب'),String(d.text||''));
+          try{gameSfx.guess()}catch(e){}
+        }
+        if(d.t==='gx-voice-offer') gxAcceptVoice(c,d);
+        if(d.t==='gx-voice-answer') gxFinishVoice(d);
+        if(d.t==='gx-voice-ice') gxVoiceIce(d);
+        if(d.t==='gx-voice-hangup') gxVoiceHangup(d);
+      });
+    }catch(e){}
+  }
+
+  async function getMic(){
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('المتصفح لا يدعم الميكروفون');
+    if(!V.stream)V.stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    return V.stream;
+  }
+
+  window.gxToggleVoice=async function(){
+    try{
+      if(V.voice){
+        V.voice=false;
+        V.stream?.getTracks().forEach(t=>t.stop());V.stream=null;
+        peers().forEach(c=>{try{c.send({t:'gx-voice-hangup'})}catch(e){}});
+        document.getElementById('gx-voice-btn')?.classList.remove('active');
+        document.getElementById('gx-voice-btn').textContent='الصوت';
+        return;
+      }
+      await getMic();
+      V.voice=true;
+      document.getElementById('gx-voice-btn')?.classList.add('active');
+      document.getElementById('gx-voice-btn').textContent='إيقاف الصوت';
+      // Call every other peer through WebRTC. The game data channel remains
+      // unchanged; voice is a separate media path.
+      for(const c of peers()){
+        try{
+          const call=gxVoicePeerCall(c,V.stream);
+          if(call)V.calls.set(c.peer||Math.random(),call);
+        }catch(e){}
+      }
+    }catch(e){
+      alert('اسمح للعبة باستخدام الميكروفون لتفعيل الصوت.');
+    }
+  };
+
+  function gxVoicePeerCall(c,stream){
+    if(typeof gx==='undefined'||!gx.peer||typeof gx.peer.call!=='function')return null;
+    const call=gx.peer.call(c.peer,stream);
+    call.on('stream',stream=>playRemote(stream));
+    call.on('close',()=>{});
+    return call;
+  }
+  function playRemote(stream){
+    const a=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.srcObject=stream;
+    a.dataset.gxVoice='1';document.body.appendChild(a);
+    a.onended=()=>a.remove();
+  }
+
+  window.gxAcceptVoice=function(c,d){
+    // Signalling through the existing data channel; WebRTC media call itself
+    // is initiated by PeerJS when available.
+    if(typeof gx==='undefined'||!gx.peer)return;
+  };
+  window.gxFinishVoice=function(){};
+  window.gxVoiceIce=function(){};
+  window.gxVoiceHangup=function(){
+    document.querySelectorAll('audio[data-gx-voice="1"]').forEach(a=>a.remove());
+  };
+
+  // Observe newly-created connections.
+  setInterval(()=>{
+    try{
+      peers().forEach(hook);
+      if(typeof gx!=='undefined'&&gx.peer&&gx.peer.on){
+        if(!gx.peer.__v24call){
+          gx.peer.__v24call=true;
+          gx.peer.on('call',call=>{
+            if(!V.voice)return;
+            getMic().then(stream=>{call.answer(stream);call.on('stream',playRemote)}).catch(()=>call.answer());
+          });
+        }
+      }
+    }catch(e){}
+  },1200);
+})();
+</script>
+
+<style>
+/* V25: no exit control inside Guess-It active game */
+#gx-game #gx-exit-btn,
+#gx-game .gx-exit-btn,
+#gx-game button[data-action="exit"] { display:none !important; }
+</style>
+
+<script>
+/* ===== V25 GUESS-IT NOTIFICATIONS ===== */
+(function(){
+  const state = window.gxV25Notify = window.gxV25Notify || {seen:new Set()};
+
+  function myPlayer(){
+    try { return typeof gxMe === 'function' ? gxMe() : null; } catch(e){ return null; }
+  }
+
+  function notifySound(){
+    try {
+      if(window.gameSfx && typeof gameSfx.guess === 'function') gameSfx.guess();
+      else if(window.gameSfx && typeof gameSfx.click === 'function') gameSfx.click();
+    } catch(e){}
+  }
+
+  function showNotice(d){
+    const me=myPlayer();
+    // The player who made the guess NEVER gets the notification.
+    if(me && d && d.guesserId != null && String(me.id) === String(d.guesserId)) return;
+
+    if(d && d.roundId != null && typeof gx !== 'undefined' &&
+       gx.roundId != null && Number(d.roundId)!==Number(gx.roundId)) return;
+
+    const id=String((d&&d.guessId) || '');
+    if(id && state.seen.has(id)) return;
+    if(id) state.seen.add(id);
+
+    try {
+      if(typeof gxFlash === 'function')
+        gxFlash(String(d.guesserName || 'لاعب'), Number(d.cp)||0, Number(d.cn)||0);
+    } catch(e){}
+
+    notifySound();
+  }
+
+  window.gxV25HandleGuessNotice=showNotice;
+
+  // Broadcast from host to every connected player except the guesser.
+  window.gxV25BroadcastGuessNotice=function(d, guesserId){
+    try{
+      if(typeof gx==='undefined') return;
+      const gid=String(guesserId);
+      const sent=new Set();
+
+      function send(c,id){
+        if(!c || !c.open || String(id)===gid || sent.has(String(id))) return;
+        try { c.send(d); sent.add(String(id)); } catch(e){}
+      }
+
+      if(gx.connections && typeof gx.connections.forEach==='function')
+        gx.connections.forEach((c,id)=>send(c,id));
+
+      if(Array.isArray(gx.players)){
+        gx.players.forEach(p=>{
+          if(!p || p.offline || String(p.id)===gid) return;
+          if(p.conn) send(p.conn,p.id);
+          else if(typeof gxSend==='function'){
+            try { gxSend(p,d); sent.add(String(p.id)); } catch(e){}
+          }
+        });
+      }
+    }catch(e){}
+  };
+
+  // Listen directly in addition to the game's existing message handler.
+  // This makes the rule survive changes in the normal router.
+  function attach(c){
+    if(!c || c.__v25notify) return;
+    c.__v25notify=true;
+    try{
+      c.on('data',d=>{
+        if(d && d.t==='gx_guess_notice') showNotice(d);
+      });
+    }catch(e){}
+  }
+
+  setInterval(()=>{
+    try{
+      if(typeof gx==='undefined') return;
+      if(gx.conn) attach(gx.conn);
+      if(gx.connections && typeof gx.connections.forEach==='function')
+        gx.connections.forEach(c=>attach(c));
+      if(Array.isArray(gx.players))
+        gx.players.forEach(p=>{ if(p && p.conn) attach(p.conn); });
+    }catch(e){}
+  },700);
+})();
+</script>
+
+<script>
+/* V25 notification sound: short double beep */
+(function(){
+  if(!window.gameSfx) return;
+  const oldGuess=gameSfx.guess;
+  gameSfx.guess=function(){
+    try{
+      if(window.AudioContext||window.webkitAudioContext){
+        const C=window.AudioContext||window.webkitAudioContext;
+        const c=gameSfx.__v25ctx||(gameSfx.__v25ctx=new C());
+        if(c.state==='suspended') c.resume();
+        const master=c.createGain(); master.gain.value=.16; master.connect(c.destination);
+        [520,720].forEach((f,i)=>{
+          const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.09;
+          o.type='sine';o.frequency.value=f;
+          g.gain.setValueAtTime(.001,t);
+          g.gain.linearRampToValueAtTime(.16,t+.015);
+          g.gain.exponentialRampToValueAtTime(.001,t+.07);
+          o.connect(g);g.connect(master);o.start(t);o.stop(t+.08);
+        });
+      } else if(typeof oldGuess==='function') oldGuess();
+    }catch(e){ try{if(typeof oldGuess==='function')oldGuess()}catch(_){} }
+  };
+})();
+</script>
+
+<style>
+#gx-voice-btn,#gx-chat-btn,#gx-chat-panel,#gx-chat-toast{display:none!important}
+</style>
+
+<script>
+/* ===== V26: AUTHORITATIVE GUESS NOTICE RELAY ===== */
+(function(){
+  const S=window.__gxV26=window.__gxV26||{seen:new Set(),last:{}};
+
+  function selfId(){
+    try{
+      if(typeof gxMe==='function'){
+        const p=gxMe();
+        if(p&&p.id!=null)return String(p.id);
+      }
+    }catch(e){}
+    try{
+      if(typeof gx!=='undefined' && gx.peer && gx.peer.id)return String(gx.peer.id);
+    }catch(e){}
+    return '';
+  }
+
+  function playNoticeSound(){
+    try{
+      if(window.gameSfx && typeof gameSfx.guess==='function')gameSfx.guess();
+    }catch(e){}
+  }
+
+  function display(d){
+    if(!d||d.t!=='gx_guess_notice')return;
+
+    const me=selfId();
+    // ONLY the actual guesser is excluded.
+    if(me && d.guesserId!=null && me===String(d.guesserId))return;
+
+    const key=String(d.guessId||(
+      d.roundId+'|'+d.guesserId+'|'+d.guesserName+'|'+d.cp+'|'+d.cn
+    ));
+    if(S.seen.has(key))return;
+    S.seen.add(key);
+
+    // Keep old game notification UI exactly as-is.
+    try{
+      if(typeof gxFlash==='function')
+        gxFlash(String(d.guesserName||'لاعب'),Number(d.cp)||0,Number(d.cn)||0);
+    }catch(e){}
+
+    playNoticeSound();
+  }
+
+  // Expose the receiver so every PeerJS connection can use the same rule.
+  window.gxV26ReceiveGuessNotice=display;
+
+  function attach(conn){
+    if(!conn||conn.__gxV26Notice)return;
+    conn.__gxV26Notice=true;
+    try{
+      conn.on('data',function(d){
+        if(d&&d.t==='gx_guess_notice')display(d);
+      });
+    }catch(e){}
+  }
+
+  // Host-side broadcast: enumerate every player connection and send to all
+  // except the guesser. This deliberately includes the host connection.
+  window.gxV26BroadcastGuessNotice=function(packet,guesserId){
+    try{
+      if(typeof gx==='undefined')return;
+      const gid=String(guesserId);
+      const sent=new Set();
+
+      function send(conn,id){
+        if(!conn||!conn.open)return;
+        /* V26 updated: send to the guesser too. */
+        const k=id!=null?String(id):String(conn.peer||'');
+        if(sent.has(k))return;
+        try{conn.send(packet);sent.add(k)}catch(e){}
+      }
+
+      if(Array.isArray(gx.players)){
+        gx.players.forEach(p=>{
+          if(!p||p.offline)return;
+          if(p.conn)send(p.conn,p.id);
+        });
+      }
+
+      if(gx.connections&&typeof gx.connections.forEach==='function'){
+        gx.connections.forEach((conn,id)=>send(conn,id));
+      }
+    }catch(e){}
+  };
+
+  // Also make a client-side fallback: if a non-host player sends a guess
+  // directly in an implementation where the host router doesn't forward it,
+  // the guess is forwarded to the host. The host then broadcasts it.
+  window.gxV26SendGuessNoticeToHost=function(packet){
+    try{
+      if(typeof gx==='undefined')return false;
+      if(gx.host)return false;
+      if(gx.conn&&gx.conn.open){gx.conn.send(packet);return true;}
+      return false;
+    }catch(e){return false}
+  };
+
+  // Continuously attach to all current connections, including the host's
+  // connection to every player.
+  setInterval(function(){
+    try{
+      if(typeof gx==='undefined')return;
+      if(gx.conn)attach(gx.conn);
+      if(gx.connections&&typeof gx.connections.forEach==='function')
+        gx.connections.forEach(c=>attach(c));
+      if(Array.isArray(gx.players))
+        gx.players.forEach(p=>{if(p&&p.conn)attach(p.conn)});
+    }catch(e){}
+  },500);
+})();
+</script>
+
+<script>
+/* V26 UPDATED: every player receives result notification + sound, including guesser. */
+(function(){
+ const S=window.__gxV26Updated=window.__gxV26Updated||{seen:new Set()};
+ function show(d){
+  if(!d||d.t!=='gx_guess_notice')return;
+  if(d.roundId && typeof gx!=='undefined' && gx.roundId!=null &&
+     Number(d.roundId)!==Number(gx.roundId))return;
+  const k=String(d.guessId||((d.roundId||'')+'|'+(d.guesserId||'')+'|'+d.cp+'|'+d.cn));
+  if(S.seen.has(k))return; S.seen.add(k);
+  try{if(typeof gxFlash==='function')gxFlash(String(d.guesserName||'لاعب'),Number(d.cp)||0,Number(d.cn)||0)}catch(e){}
+  try{if(window.gameSfx&&typeof gameSfx.guess==='function')gameSfx.guess()}catch(e){}
+ }
+ function bind(c){
+  if(!c||c.__v26updated)return;c.__v26updated=true;
+  try{c.on('data',d=>{if(d&&d.t==='gx_guess_notice')show(d)})}catch(e){}
+ }
+ setInterval(()=>{
+  try{
+   if(typeof gx==='undefined')return;
+   if(gx.conn)bind(gx.conn);
+   if(gx.connections&&typeof gx.connections.forEach==='function')gx.connections.forEach(bind);
+   if(Array.isArray(gx.players))gx.players.forEach(p=>{if(p&&p.conn)bind(p.conn)});
+  }catch(e){}
+ },500);
+})();
+</script>
+<script>
+/* Notice sound: distinctive two-tone beep. */
+(function(){
+ if(!window.gameSfx)return;
+ const old=gameSfx.guess;
+ gameSfx.guess=function(){
+  try{
+   const C=window.AudioContext||window.webkitAudioContext;if(!C)return old&&old();
+   const c=gameSfx.__v26ctx||(gameSfx.__v26ctx=new C());if(c.state==='suspended')c.resume();
+   const m=c.createGain();m.gain.value=.20;m.connect(c.destination);
+   [620,880].forEach((f,i)=>{
+    const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.11;
+    o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.001,t);
+    g.gain.linearRampToValueAtTime(.22,t+.018);g.gain.exponentialRampToValueAtTime(.001,t+.09);
+    o.connect(g);g.connect(m);o.start(t);o.stop(t+.1);
+   });
+  }catch(e){try{if(old)old()}catch(_){}}
+ };
+})();
+</script>
+
+<style>
+/* V28: Guess-It results are always centered as a modal notification. */
+.gx-round-result{position:fixed!important;inset:0!important;display:none;align-items:center!important;
+justify-content:center!important;padding:18px!important;z-index:10000!important}
+.gx-round-result.show{display:flex!important}
+.gx-round-result-card{max-height:88vh;overflow:auto}
+#v28-gx-home{margin-top:8px}
+</style>
+<script>
+(function(){
+ const oldConfirm=window.gxConfirmRoundResult;
+ window.gxConfirmRoundResult=function(){
+   try{
+     const ov=document.getElementById('gx-round-result');
+     if(gx.phase==='FINAL'){
+       if(ov)ov.classList.remove('show');
+       const p=document.getElementById('v28-gx-home');
+       if(p)p.click();
+       else {gxReset();showScreen('main-menu')}
+       return;
+     }
+   }catch(e){}
+   return oldConfirm.apply(this,arguments);
+ };
+
+ // Add a final home button once, without changing the existing final layout.
+ const oldFinal=window.gxShowFinal;
+ window.gxShowFinal=function(winner,secret){
+   oldFinal.apply(this,arguments);
+   const e=document.getElementById('gx-ready-panel');
+   if(!e)return;
+   if(!document.getElementById('v28-gx-home')){
+     const b=document.createElement('button');
+     b.id='v28-gx-home';b.className='btn btn-outline';b.textContent='الرجوع للرئيسية';
+     b.onclick=()=>{try{gxReset()}catch(_){}showScreen('main-menu')};
+     e.appendChild(b);
+   }
+ };
+})();
+</script>
+
+<script>
+(function(){
+ const oldRO=window.gxRoundOver;
+ window.gxRoundOver=function(winner,secret,final){
+   if(!final)return oldRO.apply(this,arguments);
+   try{
+     gx.phase='FINAL';gx.currentGuess=[];gx.roundResult={winner,secret,final:true};
+     const ranked=gx.players.slice().sort((a,b)=>(b.score||0)-(a.score||0)||
+       (a.winGuessTotal||999999)-(b.winGuessTotal||999999)||
+       (a.totalGuesses||999999)-(b.totalGuesses||999999));
+     const ov=document.getElementById('gx-round-result');
+     if(ov){
+       document.getElementById('gx-result-winner').textContent=`البطل: ${winner}`;
+       document.getElementById('gx-result-code').textContent=`الرقم الصحيح: ${secret}`;
+       document.getElementById('gx-result-points').textContent='الترتيب النهائي';
+       document.getElementById('gx-result-ranking').innerHTML=ranked.map((p,i)=>
+         `<div class="gx-round-rank-row"><span>${i+1}. ${escapeHtml(p.name)}</span><b>${p.score||0} نقطة · ${p.wins||0} فوز</b></div>`).join('');
+       ov.querySelector('button').textContent='متابعة';
+       ov.querySelector('button').onclick=()=>{ov.classList.remove('show');gxShowFinal(winner,secret)};
+       if(!document.getElementById('v28-gx-home')){
+         const b=document.createElement('button');b.id='v28-gx-home';b.className='btn btn-outline';
+         b.textContent='الرجوع للرئيسية';b.onclick=()=>{gxReset();showScreen('main-menu')};
+         ov.querySelector('.gx-round-result-card').appendChild(b);
+       }
+       ov.classList.add('show');
+     }
+     gxRenderScores();gxPlayVictory();
+   }catch(e){return oldRO.apply(this,arguments)}
+ };
+})();
+</script>
